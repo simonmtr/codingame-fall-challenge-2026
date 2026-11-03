@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <map>
 #include <queue>
 #include <random>
 #include <sstream>
@@ -23,6 +24,14 @@ static const int WANDER = envd("WANDER", 1), SAFE = envd("SAFE", 1);
 #endif
 // GOALS 2 = formation: first send idle units to houses chosen so that few units own many houses (an empty house is owned
 // when all its neighbours are held), then GOALS 1 for the rest
+#ifndef BOT3_ZONES_DEFAULT
+#define BOT3_ZONES_DEFAULT 0
+#endif
+// ZONES 1: houses with an enemy unit 1-2 steps away are contested (an enemy 3+ steps away cannot capture, surround or
+// attack there within 2 turns). Contested corners of my triangles get guards (enemy units on or next to the corner + 1)
+// if the units within one step can cover it, else they are given up; captures prefer safe triangles; an enemy stack that
+// could take a corner of my triangle is attacked from ZONE_ATK units.
+static const int ZONES = envd("ZONES", BOT3_ZONES_DEFAULT), ZONE_ATK = envd("ZONE_ATK", 3), ZONE_GUARDS = envd("ZONE_GUARDS", 1), ZONE_GUARD_SUM = envd("ZONE_GUARD_SUM", 1), ZONE_PREFER = envd("ZONE_PREFER", 1);
 static const int GOALS = envd("GOALS", BOT3_GOALS_DEFAULT), GOAL_ENEMY = envd("GOAL_ENEMY", 1), GOAL_STRICT = envd("GOAL_STRICT", 0);  // strict acceptance lost 44% in the simulator
 
 struct Node { int id, x, y; vector<int> nb; int my = 0, opp = 0; int dist[50]; };
@@ -147,9 +156,12 @@ static string bossTurn(istream &cin, int turn) {
         }
         vector<int> cells;
         for (auto &nd : nodes) for (int i = 0; i < nd.my; i++) cells.push_back(nd.id);
+        vector<int> enemyDist(n, 1000);  // steps from the nearest enemy unit
+        for (int e = 0; e < n; e++) if (nodes[e].opp > 0) for (int h = 0; h < n; h++) enemyDist[h] = min(enemyDist[h], nodes[e].dist[h]);
+        auto contested = [&](int h) { return enemyDist[h] <= 2; };
         string solution;
         auto neighborsOf = [&](const Tri &t) { vector<int> r; for (int c : t.c) for (int v : nodes[c].nb) r.push_back(v); return r; };
-        if ((int)cells.size() > ATK_UNITS) {
+        if ((int)cells.size() > ATK_UNITS || ZONES) {
             // candidate attacks: owned triangle with a unit on every corner, target = adjacent house with enough opponent units
             struct Atk { int ti, target, kill; };
             vector<Atk> cand;
@@ -157,7 +169,10 @@ static string bossTurn(istream &cin, int turn) {
                 if (!(tris[i].owner == 0 && nodes[tris[i].c[0]].my > 0 && nodes[tris[i].c[1]].my > 0 && nodes[tris[i].c[2]].my > 0)) continue;
                 int bt = -1;
                 for (int v : neighborsOf(tris[i])) if (bt < 0 || nodes[v].opp > nodes[bt].opp) bt = v;
-                if (bt >= 0 && nodes[bt].opp >= ATK_OPP) cand.push_back({i, bt, nodes[bt].opp});
+                int thr = (int)cells.size() > ATK_UNITS ? ATK_OPP : 1000;
+                if (ZONES && bt >= 0)  // the stack could take a corner of this triangle next turn
+                    for (int c : tris[i].c) if (find(nodes[c].nb.begin(), nodes[c].nb.end(), bt) != nodes[c].nb.end() && nodes[bt].opp > nodes[c].my) thr = min(thr, ZONE_ATK);
+                if (bt >= 0 && nodes[bt].opp >= thr) cand.push_back({i, bt, nodes[bt].opp});
             }
             sort(cand.begin(), cand.end(), [](const Atk &x, const Atk &y) { return x.kill > y.kill; });
             int used = 0; vector<int> hit, spent(n, 0);
@@ -178,7 +193,32 @@ static string bossTurn(istream &cin, int turn) {
                 nodes[h].my--;
             }
         }
-        int bestCost = 1000;
+        // guards for contested corners of my triangles, taken out of the capture planning and the random drift
+        vector<int> guardFrom, guardTo;
+        if (ZONES && ZONE_GUARDS) {
+            vector<int> need(n, 0);
+            for (auto &t : tris) if (t.owner == 0)
+                for (int c : t.c) if (contested(c)) {
+                    int threat = nodes[c].opp;
+                    for (int w : nodes[c].nb) threat = ZONE_GUARD_SUM ? threat + nodes[w].opp : max(threat, nodes[w].opp);
+                    need[c] = max(need[c], threat + 1);
+                }
+            for (int c = 0; c < n; c++) {
+                if (need[c] == 0) continue;
+                int avail = count(cells.begin(), cells.end(), c);
+                for (int w : nodes[c].nb) avail += count(cells.begin(), cells.end(), w);
+                if (avail < need[c]) continue;  // cannot be held: give it up
+                int left = need[c];
+                vector<int> from = {c};
+                for (int w : nodes[c].nb) from.push_back(w);
+                for (int f : from) while (left > 0) {
+                    auto it = find(cells.begin(), cells.end(), f);
+                    if (it == cells.end()) break;
+                    cells.erase(it); guardFrom.push_back(f); guardTo.push_back(c); left--;
+                }
+            }
+        }
+        int bestCost = 4000;  // 4 x max distance + contested corners (ZONES), lower is better
         vector<int> moveFrom, moveTo;
         if (cells.size() >= 3) {
             for (auto &t : tris) {
@@ -193,7 +233,9 @@ static string bossTurn(istream &cin, int turn) {
                         sources.push_back(free_[idx]); free_.erase(free_.begin() + idx);
                         cur = max(cur, nodes[sources.back()].dist[target]);
                     }
-                    if (cur < bestCost) { bestCost = cur; moveFrom = sources; moveTo = corners; }
+                    int key = 4 * cur;
+                    if (ZONES && ZONE_PREFER) for (int c : t.c) key += contested(c);
+                    if (key < bestCost) { bestCost = key; moveFrom = sources; moveTo = corners; }
                 }
             }
         }
@@ -267,6 +309,7 @@ static string bossTurn(istream &cin, int turn) {
                 }
         }
         for (size_t i = 0; i < cells.size(); i++) solution += (i ? ";" : "") + move(cells[i], targets[i]);
+        for (size_t i = 0; i < guardFrom.size(); i++) solution += ";" + move(guardFrom[i], guardTo[i]);
         int unitCount = cells.size();
         // spend the most threatened triangles first, keep SPAWN_MIN_TRIS of the safest ones
         vector<int> owned;
