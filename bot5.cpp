@@ -25,6 +25,26 @@ static const int ILS = envd("ILS", 1), KICK = envd("KICK", 2);
 #endif
 // KILLS 1: try group moves that surround an enemy stack (every neighbour of it held by more of our units)
 static const int KILLS = envd("KILLS", BOT5_KILLS_DEFAULT);
+#ifndef BOT5_DEFENCE_DEFAULT
+#define BOT5_DEFENCE_DEFAULT 0
+#endif
+// DEFENCE 1: penalise stacks the opponent can surround next turn (W_THREAT per unit, replaces the W_RISK exposure term)
+// and try escape and reinforcement group moves for them
+static const int DEFENCE = envd("DEFENCE", BOT5_DEFENCE_DEFAULT);
+static const double W_THREAT = envd("W_THREAT", 8);
+#ifndef BOT5_EXPAND_DEFAULT
+#define BOT5_EXPAND_DEFAULT 0
+#endif
+// EXPAND 1: for the first EXPAND_TURNS turns, value held houses more (+EXPAND_HOUSE) and my capturable corners more
+// (x EXPAND_CORNER), so units spread out and claim ground early
+static const int EXPAND = envd("EXPAND", BOT5_EXPAND_DEFAULT), EXPAND_TURNS = envd("EXPAND_TURNS", 40);
+static const double EXPAND_HOUSE = envd("EXPAND_HOUSE", 4), EXPAND_CORNER = envd("EXPAND_CORNER", 2);
+#ifndef BOT5_ENDGAME_DEFAULT
+#define BOT5_ENDGAME_DEFAULT 0
+#endif
+// ENDGAME 1: over the last ENDGAME_TURNS turns, units (and threats to them) are worth less in proportion to the turns
+// left, since a late unit cannot earn back the triangle income spent on it
+static const int ENDGAME = envd("ENDGAME", BOT5_ENDGAME_DEFAULT), ENDGAME_TURNS = envd("ENDGAME_TURNS", 30);
 static const double MARGIN = envd("MARGIN", 2);  // minimum eval gain to deviate from the current plan
 static const double W_TRI = envd("W_TRI", 10), W_UNIT = envd("W_UNIT", 12), W_HOUSE = envd("W_HOUSE", 2),
                     W_CORNER = envd("W_CORNER", 1.5), W_OPP = envd("W_OPP", 1), W_RISK = envd("W_RISK", 8),
@@ -36,21 +56,47 @@ static Game base;
 static vector<pair<int, int>> linkable;  // possible new paths this turn (only listed in leagues with path commands)
 static bool pathsOn = false;
 
+// my units the opponent could surround next turn: every neighbour of their house is opponent-held already, or could get
+// an opponent majority from opponent units one step away (each neighbour checked on its own)
+static int threatenedUnits(const int *u0, const int *u1, const uint64_t *nbm, int n) {
+    int total = 0;
+    for (int h = 0; h < n; h++) {
+        if (u0[h] == 0 || !nbm[h]) continue;
+        bool all = true;
+        for (uint64_t m = nbm[h]; m && all; m &= m - 1) {
+            int w = __builtin_ctzll(m);
+            if (u1[w] > u0[w]) continue;
+            int need = u0[w] - u1[w] + 1, avail = 0;
+            for (uint64_t z = nbm[w]; z; z &= z - 1) { int x = __builtin_ctzll(z); if (x != h) avail += u1[x]; }
+            if (avail < need) all = false;
+        }
+        if (all) total += u0[h];
+    }
+    return total;
+}
+
+static double wHouse, wCorner, wUnit, wThreat;  // this turn's weights (see EXPAND and ENDGAME)
+
 static double evaluate(const Game &g) {
     double v = W_SCORE * (g.score[0] - g.score[1]);
     v += W_TRI * (g.ownedTris(0) - g.ownedTris(1));
-    v += W_UNIT * (g.totalUnits(0) - g.totalUnits(1));
+    v += wUnit * (g.totalUnits(0) - g.totalUnits(1));
     int own[NODE_COUNT];
     int houses = 0;
     for (int i = 0; i < g.n; i++) {
         own[i] = g.nodeOwner(i);
         if (own[i] == 0) houses++; else if (own[i] == 1) houses--;
     }
-    v += W_HOUSE * houses;
+    v += wHouse * houses;
     for (auto &t : g.tri) {
         int c[3] = {t.a, t.b, t.c};
-        if (t.owner != 0 && t.can[0]) { int k = 0; for (int x : c) k += own[x] == 0; v += W_CORNER * k * k; }
+        if (t.owner != 0 && t.can[0]) { int k = 0; for (int x : c) k += own[x] == 0; v += wCorner * k * k; }
         if (t.owner != 1 && t.can[1]) { int k = 0; for (int x : c) k += own[x] == 1; v -= W_OPP * W_CORNER * k * k; }
+    }
+    if (DEFENCE) {
+        uint64_t nbm[NODE_COUNT];
+        for (int v = 0; v < g.n; v++) { nbm[v] = 0; for (int w : g.nb[v]) nbm[v] |= 1ULL << w; }
+        return v - wThreat * threatenedUnits(g.units[0], g.units[1], nbm, g.n);
     }
     // my units that one more opponent step could surround: every neighbour already held by the opponent or empty and next to them
     for (int h = 0; h < g.n; h++) {
@@ -266,7 +312,7 @@ static double fEvaluate(const FastState &s) {
     int tris[2] = {0, 0}, units[2] = {0, 0};
     for (int t = 0; t < FS.T; t++) if (s.owner[t] != -1) tris[s.owner[t]]++;
     for (int v = 0; v < FS.n; v++) { units[0] += s.units[0][v]; units[1] += s.units[1][v]; }
-    double v = W_SCORE * (s.score[0] - s.score[1]) + W_TRI * (tris[0] - tris[1]) + W_UNIT * (units[0] - units[1]);
+    double v = W_SCORE * (s.score[0] - s.score[1]) + W_TRI * (tris[0] - tris[1]) + wUnit * (units[0] - units[1]);
     uint64_t a0 = advMask(s, 0), a1 = advMask(s, 1);
     int own[NODE_COUNT], houses = 0;
     uint64_t present1 = 0, empty = 0;
@@ -276,12 +322,13 @@ static double fEvaluate(const FastState &s) {
         if (s.units[1][h] > 0) present1 |= 1ULL << h;
         if (s.units[0][h] == 0 && s.units[1][h] == 0) empty |= 1ULL << h;
     }
-    v += W_HOUSE * houses;
+    v += wHouse * houses;
     for (int t = 0; t < FS.T; t++) {
         const int *c = FS.tc[t];
-        if (s.owner[t] != 0 && s.can[0][t]) { int k = (own[c[0]] == 0) + (own[c[1]] == 0) + (own[c[2]] == 0); v += W_CORNER * k * k; }
+        if (s.owner[t] != 0 && s.can[0][t]) { int k = (own[c[0]] == 0) + (own[c[1]] == 0) + (own[c[2]] == 0); v += wCorner * k * k; }
         if (s.owner[t] != 1 && s.can[1][t]) { int k = (own[c[0]] == 1) + (own[c[1]] == 1) + (own[c[2]] == 1); v -= W_OPP * W_CORNER * k * k; }
     }
+    if (DEFENCE) return v - wThreat * threatenedUnits(s.units[0], s.units[1], FS.nbm, FS.n);
     // exposed: every neighbour is opponent-held, or empty and next to an opponent unit
     uint64_t reach = 0;
     for (int w = 0; w < FS.n; w++) if ((empty >> w & 1) && (FS.nbm[w] & present1)) reach |= 1ULL << w;
@@ -350,6 +397,12 @@ static void run() {
     for (int turn = 1; readTurn(text, n); turn++) {
         auto t0 = chrono::steady_clock::now();
         parseState(text);
+        bool early = EXPAND && turn <= EXPAND_TURNS;
+        wHouse = W_HOUSE + (early ? EXPAND_HOUSE : 0);
+        wCorner = W_CORNER * (early ? EXPAND_CORNER : 1);
+        double unitScale = ENDGAME ? min(1.0, (201.0 - turn) / ENDGAME_TURNS) : 1.0;
+        wUnit = W_UNIT * unitScale;
+        wThreat = W_THREAT * unitScale;
         string mine;
         { istringstream in(text); mine = boss::bossTurn(in, turn); }
         double msMine = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
@@ -511,8 +564,59 @@ static void run() {
             }
             return macros;
         };
-        if (KILLS) {
-            for (auto &m : genKills()) {
+        // defence moves: for my stacks the opponent could surround next turn, step the stack to each neighbouring house,
+        // or send other units to a neighbouring house so the opponent cannot take it
+        auto genDefence = [&]() {
+            vector<vector<pair<int, int>>> macros;
+            int after[NODE_COUNT] = {};
+            for (auto &v : vars) if (v.kind == 0) after[v.opts[v.cur]]++;
+            uint64_t nbm[NODE_COUNT];
+            for (int x = 0; x < n; x++) { nbm[x] = 0; for (int w : base.nb[x]) nbm[x] |= 1ULL << w; }
+            const int *u1 = base.units[1];
+            for (int h = 0; h < n; h++) {
+                if (after[h] == 0 || base.nb[h].empty()) continue;
+                int one[NODE_COUNT] = {};  // threat check for this stack only
+                one[h] = after[h];
+                for (int w : base.nb[h]) one[w] = after[w];
+                if (threatenedUnits(one, u1, nbm, n) == 0) continue;
+                for (int x : base.nb[h]) {  // escape to x
+                    vector<pair<int, int>> m;
+                    for (size_t i = 0; i < vars.size(); i++) {
+                        auto &v = vars[i];
+                        if (v.kind != 0 || v.opts[v.cur] != h) continue;
+                        int want = v.house == h ? x : v.house;
+                        for (int o = 0; o < (int)v.opts.size(); o++) if (v.opts[o] == want) { m.push_back({(int)i, o}); break; }
+                    }
+                    if (!m.empty()) macros.push_back(m);
+                }
+                for (int w : base.nb[h]) {  // reinforce w
+                    int avail = 0;
+                    for (int z : base.nb[w]) if (z != h) avail += u1[z];
+                    int deficit = u1[w] + avail + 1 - after[w];
+                    if (deficit <= 0) continue;
+                    vector<pair<int, int>> m;
+                    for (size_t i = 0; i < vars.size() && deficit > 0; i++) {
+                        auto &v = vars[i];
+                        int d = v.opts[v.cur];
+                        if (v.kind != 0 || d == w || d == h) continue;
+                        bool guard = false;
+                        for (int x : base.nb[h]) guard |= d == x;
+                        if (guard) continue;
+                        for (int o = 0; o < (int)v.opts.size(); o++) if (v.opts[o] == w) { m.push_back({(int)i, o}); deficit--; break; }
+                    }
+                    if (deficit == 0) macros.push_back(m);
+                }
+            }
+            return macros;
+        };
+        auto genMacros = [&]() {
+            vector<vector<pair<int, int>>> all;
+            if (KILLS) all = genKills();
+            if (DEFENCE) { auto d = genDefence(); all.insert(all.end(), d.begin(), d.end()); }
+            return all;
+        };
+        if (KILLS || DEFENCE) {
+            for (auto &m : genMacros()) {
                 if (elapsed() > budget) { timeUp = true; break; }
                 vector<int> saved(vars.size());
                 for (size_t i = 0; i < vars.size(); i++) saved[i] = vars[i].cur;
@@ -527,7 +631,7 @@ static void run() {
             for (size_t i = 0; i < vars.size(); i++) bestCur[i] = vars[i].cur;
             while (!timeUp && elapsed() < budget) {
                 vector<vector<pair<int, int>>> macros;
-                if (KILLS && rng() % 2) macros = genKills();
+                if ((KILLS || DEFENCE) && rng() % 2) macros = genMacros();
                 if (!macros.empty()) for (auto &a : macros[rng() % macros.size()]) vars[a.first].cur = a.second;
                 else for (int k = 0; k < KICK; k++) { auto &v = vars[rng() % vars.size()]; v.cur = rng() % v.opts.size(); }
                 double cur = score();

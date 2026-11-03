@@ -14,7 +14,8 @@ Rank and score are read at 100% of the ranking games; later ranks drift as other
 | 41627921 | 2026-11-03 | bot4: bot3 plan + engine search (MARGIN=2), goal-driven idle units, O3 pragma | `submitted_41627921_bot4.cpp` | Silver 209/519 | 26.00 | 37/63 (59%) |
 | 41628214 | 2026-11-03 | bot5: bot4 + fast turn simulation (6x) + iterated local search (18x evaluations) | `submitted_41628214_bot5.cpp` | Silver 214/530 | 26.51 | 36/67 (54%) |
 | 41628406 | 2026-11-03 | bot6: bot5 + formation movement (hold houses with few units) | `submitted_41628406_bot6.cpp` | replaced at 56%: Silver 244/535 | 24.15 | 23/35 (66%) |
-| 41628455 | 2026-11-03 | bot7: bot5 + kill moves (group moves that surround enemy stacks) | `submitted_41628455_bot7.cpp` | ranking | | |
+| 41628455 | 2026-11-03 | bot7: bot5 + kill moves (group moves that surround enemy stacks) | `submitted_41628455_bot7.cpp` | Silver 229/538 | 25.78 | 41/67 (61%) |
+| 41628562 | 2026-11-03 | bot8: bot7 + defence (threat penalty, escape and reinforcement moves) + endgame unit weights | `submitted_41628562_bot8.cpp` | ranking | | |
 
 ## Online tests
 
@@ -38,6 +39,8 @@ The simulator reproduces online games exactly: 19 replayed games (16 against lad
 | Goals with strict acceptance (`GOAL_STRICT=1`) vs bot3 | 44% (200), rejected |
 | bot6 (formation) vs bot5 | 36% ± 13 (50) |
 | bot7 (kill moves) vs bot5 | 78% ± 13 (40) |
+| bot8 (defence, before endgame weights) vs bot7 / bot5 | 45% ± 15 / 70% ± 14 (40) |
+| Early expansion phase (`EXPAND`, houses and corners weigh more for 25-60 turns) vs bot8 | 2-10% (40 per variant), rejected: units stopped growing |
 | bot4 vs bot3, online-equivalent search budget | 97% ± 2 (200) |
 
 ## To do
