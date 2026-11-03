@@ -80,6 +80,7 @@ Result play(Game g, const string &cmd0, const string &cmd1, bool verbose) {
 int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: sim botA botB games [firstSeed] [-v]\n"); return 1; }
     string A = argv[1], B = argv[2];
+    setenv("SPEEDUP", "7", 0);  // bots get the search budget of an online turn (CodinGame is about 7x slower); set SPEEDUP=1 to disable
     int games = atoi(argv[3]);
     long long seed0 = argc > 4 && strcmp(argv[4], "-v") ? atoll(argv[4]) : 1;
     bool verbose = false; for (int i = 4; i < argc; i++) if (!strcmp(argv[i], "-v")) verbose = true;

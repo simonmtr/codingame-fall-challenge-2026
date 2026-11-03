@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Inline local #include "..." files (recursively, once each) into one C++ file for CodinGame.
-Usage: tools/inline.py bot4.cpp submit.cpp"""
+Usage: tools/inline.py bot4.cpp submit.cpp
+Adds #pragma GCC optimize("O3") at the top: CodinGame compiles without optimisation, the pragma halves our turn time."""
 import os, re, sys
 
 seen = set()
@@ -22,4 +23,4 @@ def inline(path, defines):
     return ''.join(out)
 
 src, dst = sys.argv[1], sys.argv[2]
-open(dst, 'w').write(inline(src, set()))
+open(dst, 'w').write('#pragma GCC optimize("O3")\n' + inline(src, set()))

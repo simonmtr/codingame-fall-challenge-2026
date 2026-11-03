@@ -13,12 +13,19 @@ static double envd(const char *k, double d) { const char *v = getenv(k); return 
 static const int SEARCH = envd("SEARCH", 1);
 static const int OPP_MODEL = envd("OPP_MODEL", 1);  // 1: opponent plays bot3 logic, 0: opponent stands still
 static const double BUDGET_MS = envd("BUDGET_MS", 35);
+// local machines are much faster than CodinGame (measured about 7x with the O3 pragma); the simulator sets SPEEDUP=7
+// so that local games get the search work of an online turn
+static const double SPEEDUP = envd("SPEEDUP", 1);
 static const double MARGIN = envd("MARGIN", 2);  // minimum eval gain to deviate from the current plan
 static const double W_TRI = envd("W_TRI", 10), W_UNIT = envd("W_UNIT", 12), W_HOUSE = envd("W_HOUSE", 2),
                     W_CORNER = envd("W_CORNER", 1.5), W_OPP = envd("W_OPP", 1), W_RISK = envd("W_RISK", 8),
                     W_SCORE = envd("W_SCORE", 1);
 
+static const int PATHS = envd("PATHS", 1), PATH_OPTS = envd("PATH_OPTS", 12);  // path commands, max ADD_PATH options per triangle
+
 static Game base;
+static vector<pair<int, int>> linkable;  // possible new paths this turn (only listed in leagues with path commands)
+static bool pathsOn = false;
 
 static double evaluate(const Game &g) {
     double v = W_SCORE * (g.score[0] - g.score[1]);
@@ -51,7 +58,9 @@ static double evaluate(const Game &g) {
     return v;
 }
 
-struct Var { int kind; int house; int tri; vector<int> opts; int cur; };  // kind 0: unit (opts = destination house), 1: triangle (opts: -1 none, c spawn on c, 1000+t attack t)
+// kind 0: unit (opts = destination house), 1: triangle
+// (opts: -1 none, c spawn on c, 1000+t attack t, 20000+100*c+x add path c-x, 30000+100*c+x remove path c-x)
+struct Var { int kind; int house; int tri; vector<int> opts; int cur; };
 
 static vector<Game::Task> build(const vector<Var> &vars) {
     vector<Game::Task> tasks;
@@ -66,7 +75,13 @@ static vector<Game::Task> build(const vector<Var> &vars) {
             int others[2], m = 0;
             for (int c : {t.a, t.b, t.c}) if (c != o) others[m++] = c;
             k.type = 2; k.a = o; k.b = others[0]; k.c = others[1];
-        } else { k.type = 0; k.a = t.a; k.b = t.b; k.c = t.c; k.d = o - 1000; }
+        } else if (o < 20000) { k.type = 0; k.a = t.a; k.b = t.b; k.c = t.c; k.d = o - 1000; }
+        else {
+            int from = (o % 10000) / 100, others[2], m = 0;
+            for (int c : {t.a, t.b, t.c}) if (c != from) others[m++] = c;
+            k.type = o < 30000 ? 3 : 4; k.a = from; k.b = others[0]; k.c = others[1]; k.d = o % 100;
+            if (k.type == 3) k.cost = base.dist2(k.a, k.d);
+        }
         tasks.push_back(k);
     }
     for (auto &m : mv) { Game::Task k; k.type = 1; k.player = 0; k.a = m.first.first; k.b = m.first.second; k.d = m.second; tasks.push_back(k); }
@@ -80,6 +95,7 @@ static string toCommands(const vector<Game::Task> &tasks) {
         if (k.type == 1) out += "MOVE " + to_string(k.a) + " " + to_string(k.b) + " " + to_string(k.d);
         else if (k.type == 2) out += "SPAWN " + to_string(k.a) + " " + to_string(k.b) + " " + to_string(k.c);
         else if (k.type == 0) out += "ATTACK " + to_string(k.a) + " " + to_string(k.b) + " " + to_string(k.c) + " " + to_string(k.d);
+        else out += string(k.type == 3 ? "ADD_PATH " : "REMOVE_PATH ") + to_string(k.a) + " " + to_string(k.b) + " " + to_string(k.c) + " " + to_string(k.d);
     }
     return out.empty() ? "WAIT" : out;
 }
@@ -111,6 +127,10 @@ static void parseState(const string &text) {
         int o, mc, oc; in >> t.a >> t.b >> t.c >> o >> mc >> oc;
         t.owner = o; t.can[0] = mc; t.can[1] = oc; t.initialOwner = o;
     }
+    int lc; in >> lc;
+    linkable.assign(lc, {0, 0});
+    for (auto &l : linkable) in >> l.first >> l.second;
+    if (lc > 0) pathsOn = true;
     base.killedSurrounded = false;
 }
 
@@ -163,6 +183,16 @@ static void run() {
                 for (int c : {t.a, t.b, t.c}) if (base.units[1][c] > 0) targets.insert(c);
                 for (int w : targets) v.opts.push_back(1000 + w);
             }
+            if (PATHS && pathsOn && base.canUse(t, 0, 1)) {
+                vector<pair<int, int>> adds;  // (length², option), shortest first
+                for (auto &l : linkable) for (int c : {t.a, t.b, t.c}) {
+                    int x = l.first == c ? l.second : l.second == c ? l.first : -1;
+                    if (x >= 0) adds.push_back({base.dist2(c, x), 20000 + 100 * c + x});
+                }
+                sort(adds.begin(), adds.end());
+                for (int i = 0; i < (int)adds.size() && i < PATH_OPTS; i++) v.opts.push_back(adds[i].second);
+                for (int c : {t.a, t.b, t.c}) for (int w : base.nb[c]) if (!base.triHasNode(t, w)) v.opts.push_back(30000 + 100 * c + w);
+            }
             array<int, 3> key = {t.a, t.b, t.c}; sort(key.begin(), key.end());
             triVar[key] = vars.size();
             vars.push_back(v);
@@ -189,7 +219,16 @@ static void run() {
             }
         }
 
+        if (getenv("DEBUGFILE")) {
+            static FILE *df = fopen(getenv("DEBUGFILE"), "w");
+            int pathOpts = 0, triVars = 0;
+            for (auto &v : vars) if (v.kind == 1) { triVars++; for (int o : v.opts) pathOpts += o >= 20000; }
+            fprintf(df, "turn %d linkable %zu pathsOn %d triVars %d pathOpts %d\n", turn, linkable.size(), (int)pathsOn, triVars, pathOpts);
+            fflush(df);
+        }
+        int evals = 0;
         auto score = [&]() {
+            evals++;
             Game g = base;
             vector<Game::Task> tasks = build(vars);
             tasks.insert(tasks.end(), oppTasks.begin(), oppTasks.end());
@@ -198,7 +237,7 @@ static void run() {
             return evaluate(g);
         };
         double best = score();
-        double budget = turn == 1 ? 500 : BUDGET_MS;
+        double budget = (turn == 1 ? 500 : BUDGET_MS) / SPEEDUP;
         vector<int> order(vars.size());
         for (size_t i = 0; i < order.size(); i++) order[i] = i;
         bool improved = true, timeUp = false;
@@ -220,6 +259,7 @@ static void run() {
             }
         }
         cout << toCommands(build(vars)) << endl;
+        cerr << "evals " << evals << " vars " << vars.size() << " ms " << chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count() << endl;
     }
 }
 }  // namespace planner

@@ -16,6 +16,9 @@ static const int ATK_UNITS = envd("ATK_UNITS", 10), ATK_OPP = envd("ATK_OPP", 5)
 static const int SPAWN_MIN_TRIS = envd("SPAWN_MIN_TRIS", 0), SPAWN_STOP_TURN = envd("SPAWN_STOP_TURN", 201);
 // movement: WANDER 1 = boss behaviour (idle units walk randomly), 0 = idle units stay; SAFE 1 = re-route units that would be surrounded
 static const int WANDER = envd("WANDER", 1), SAFE = envd("SAFE", 1);
+// GOALS 1 = idle units walk to the nearest house that needs units (capturable corner or enemy-held house) instead of randomly,
+// and always leave corners of used triangles so those can be recaptured
+static const int GOALS = envd("GOALS", 1), GOAL_ENEMY = envd("GOAL_ENEMY", 1), GOAL_STRICT = envd("GOAL_STRICT", 0);  // strict acceptance lost 44% in the simulator
 
 struct Node { int id, x, y; vector<int> nb; int my = 0, opp = 0; int dist[50]; };
 struct Tri { int c[3]; int owner; bool meCan, oppCan; };
@@ -132,6 +135,29 @@ static string bossTurn(istream &cin, int turn) {
         vector<int> targets(cells.size(), -1);
         for (size_t i = 0; i < moveFrom.size(); i++)
             for (size_t j = 0; j < targets.size(); j++) if (targets[j] == -1 && cells[j] == moveFrom[i]) { targets[j] = moveTo[i]; break; }
+        if (GOALS) {
+            // demand: units a house still needs (corner of a capturable triangle I don't hold, or enemy-held house)
+            vector<int> demand(n, 0);
+            vector<char> mustLeave(n, 0);  // corner of a used triangle that my units keep from being recaptured
+            for (auto &t : tris) {
+                if (t.owner != 0 && t.meCan)
+                    for (int c : t.c) if (nodes[c].my <= nodes[c].opp) demand[c] = max(demand[c], nodes[c].opp - nodes[c].my + 1);
+                if (t.owner != 0 && !t.meCan) for (int c : t.c) if (nodes[c].my > 0) mustLeave[c] = 1;
+            }
+            if (GOAL_ENEMY) for (int h = 0; h < n; h++) if (nodes[h].opp > nodes[h].my) demand[h] = max(demand[h], nodes[h].opp - nodes[h].my + 1);
+            for (size_t i = 0; i < targets.size(); i++) if (targets[i] >= 0) demand[targets[i]]--;
+            for (size_t i = 0; i < targets.size(); i++) {
+                if (targets[i] != -1) continue;
+                int from = cells[i], goal = -1;
+                for (int h = 0; h < n; h++) {
+                    if (demand[h] <= 0 || (h == from && mustLeave[from])) continue;
+                    if (goal < 0 || nodes[h].dist[from] < nodes[goal].dist[from]) goal = h;
+                }
+                if (goal >= 0 && nodes[goal].dist[from] < 1000) { targets[i] = goal; demand[goal]--; }
+                else if (mustLeave[from]) { auto &nb = nodes[from].nb; targets[i] = nb[rnd(nb.size())]; }
+                else targets[i] = from;
+            }
+        }
         for (size_t i = 0; i < targets.size(); i++) if (targets[i] == -1) {
             auto &nb = nodes[cells[i]].nb;
             targets[i] = WANDER ? nb[rnd(nb.size())] : cells[i];
@@ -144,7 +170,7 @@ static string bossTurn(istream &cin, int turn) {
             int r = rnd(nb.size() + (WANDER ? 0 : 1));
             targets[idx] = r < (int)nb.size() ? nb[r] : cells[idx];
             double ns = score(tris, targets);
-            if (WANDER ? ns >= sc : ns > sc) sc = ns; else targets[idx] = backup;
+            if (WANDER && !(GOALS && GOAL_STRICT) ? ns >= sc : ns > sc) sc = ns; else targets[idx] = backup;
         }
         if (SAFE) {
             // where each unit ends this turn; re-route units whose house would have every neighbour held by more opponent units
