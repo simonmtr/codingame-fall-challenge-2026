@@ -39,3 +39,7 @@ The simulator reproduces online games exactly: 19 replayed games (16 against lad
 | bot6 (formation) vs bot5 | 36% ± 13 (50) |
 | bot7 (kill moves) vs bot5 | 78% ± 13 (40) |
 | bot4 vs bot3, online-equivalent search budget | 97% ± 2 (200) |
+
+## To do
+
+- Resubmit bot6 (`submitted_41628406_bot6.cpp`) at a quiet moment and let it reach 100%, to get its final rank: it was replaced at 56% (rank 244, 23/35 battles won).
