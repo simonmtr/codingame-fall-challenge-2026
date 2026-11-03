@@ -16,9 +16,15 @@ static const double BUDGET_MS = envd("BUDGET_MS", 35);
 // local machines are much faster than CodinGame (measured about 7x with the O3 pragma); the simulator sets SPEEDUP=7
 // so that local games get the search work of an online turn
 static const double SPEEDUP = envd("SPEEDUP", 1);
+// fast turn simulation; FASTCHECK compares it with the engine
 static const int FAST = envd("FAST", 1), FASTCHECK = envd("FASTCHECK", 0);
 // iterated local search after the first optimum: kick KICK random variables of the best plan, climb again, keep if better
-static const int ILS = envd("ILS", 1), KICK = envd("KICK", 2);  // fast turn simulation; FASTCHECK compares it with the engine
+static const int ILS = envd("ILS", 1), KICK = envd("KICK", 2);
+#ifndef BOT5_KILLS_DEFAULT
+#define BOT5_KILLS_DEFAULT 0
+#endif
+// KILLS 1: try group moves that surround an enemy stack (every neighbour of it held by more of our units)
+static const int KILLS = envd("KILLS", BOT5_KILLS_DEFAULT);
 static const double MARGIN = envd("MARGIN", 2);  // minimum eval gain to deviate from the current plan
 static const double W_TRI = envd("W_TRI", 10), W_UNIT = envd("W_UNIT", 12), W_HOUSE = envd("W_HOUSE", 2),
                     W_CORNER = envd("W_CORNER", 1.5), W_OPP = envd("W_OPP", 1), W_RISK = envd("W_RISK", 8),
@@ -478,11 +484,52 @@ static void run() {
             }
         };
         climb(best);
+        // kill moves: per enemy stack, the unit reassignments that give us the majority on every neighbouring house
+        auto genKills = [&]() {
+            vector<vector<pair<int, int>>> macros;  // (var, option) assignments
+            int after[NODE_COUNT] = {};
+            for (auto &v : vars) if (v.kind == 0) after[v.opts[v.cur]]++;
+            for (int e = 0; e < n; e++) {
+                if (base.units[1][e] == 0 || base.nb[e].empty()) continue;
+                vector<pair<int, int>> m;
+                vector<char> used(vars.size(), 0);
+                bool ok = true;
+                for (int w : base.nb[e]) {
+                    int deficit = base.units[1][w] + 1 - after[w];
+                    for (size_t i = 0; i < vars.size() && deficit > 0; i++) {
+                        auto &v = vars[i];
+                        if (v.kind != 0 || used[i] || v.opts[v.cur] == w) continue;
+                        int d = v.opts[v.cur];
+                        bool needed = false;  // don't pull a unit off another neighbour of e
+                        for (int x : base.nb[e]) needed |= d == x;
+                        if (needed) continue;
+                        for (int o = 0; o < (int)v.opts.size(); o++) if (v.opts[o] == w) { m.push_back({(int)i, o}); used[i] = 1; deficit--; break; }
+                    }
+                    if (deficit > 0) { ok = false; break; }
+                }
+                if (ok && !m.empty()) macros.push_back(m);
+            }
+            return macros;
+        };
+        if (KILLS) {
+            for (auto &m : genKills()) {
+                if (elapsed() > budget) { timeUp = true; break; }
+                vector<int> saved(vars.size());
+                for (size_t i = 0; i < vars.size(); i++) saved[i] = vars[i].cur;
+                for (auto &a : m) vars[a.first].cur = a.second;
+                double v = score();
+                if (v > best + MARGIN) { best = v; climb(best); }
+                else for (size_t i = 0; i < vars.size(); i++) vars[i].cur = saved[i];
+            }
+        }
         if (ILS && !vars.empty()) {
             vector<int> bestCur(vars.size());
             for (size_t i = 0; i < vars.size(); i++) bestCur[i] = vars[i].cur;
             while (!timeUp && elapsed() < budget) {
-                for (int k = 0; k < KICK; k++) { auto &v = vars[rng() % vars.size()]; v.cur = rng() % v.opts.size(); }
+                vector<vector<pair<int, int>>> macros;
+                if (KILLS && rng() % 2) macros = genKills();
+                if (!macros.empty()) for (auto &a : macros[rng() % macros.size()]) vars[a.first].cur = a.second;
+                else for (int k = 0; k < KICK; k++) { auto &v = vars[rng() % vars.size()]; v.cur = rng() % v.opts.size(); }
                 double cur = score();
                 climb(cur);
                 if (cur > best + MARGIN) { best = cur; for (size_t i = 0; i < vars.size(); i++) bestCur[i] = vars[i].cur; }
