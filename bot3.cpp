@@ -38,6 +38,13 @@ static const int ZONES = envd("ZONES", BOT3_ZONES_DEFAULT), ZONE_ATK = envd("ZON
 // growth: GROWTH_SPAWN spawns on the corner nearest the next capturable corner (the new unit moves next turn);
 // GROWTH_MULTI plans complete captures (all three corners) for as many triangles as the free units allow, not just one
 static const int GROWTH_SPAWN = envd("GROWTH_SPAWN", BOT3_GROWTH_DEFAULT), GROWTH_MULTI = envd("GROWTH_MULTI", BOT3_GROWTH_DEFAULT);
+#ifndef BOT3_TARGET_DEFAULT
+#define BOT3_TARGET_DEFAULT 0
+#endif
+// TARGET 1: plan a target state each turn instead of one capture: choose triangles greedily by triangles per unit per
+// turn of travel (shared corners are only paid once), then assign units to the corner slots with the Hungarian method
+static const int TARGET = envd("TARGET", BOT3_TARGET_DEFAULT), TARGET_AVOID = envd("TARGET_AVOID", 1), TARGET_METRIC = envd("TARGET_METRIC", 0);  // METRIC 1: closest triangle first  // AVOID: no slots on corners of used triangles
+static int MUTATIONS = 10000;  // drift steps of the plan; bot_v2_bossplan lowers it deeper in its tree
 static const int GOALS = envd("GOALS", BOT3_GOALS_DEFAULT), GOAL_ENEMY = envd("GOAL_ENEMY", 1), GOAL_STRICT = envd("GOAL_STRICT", 0);  // strict acceptance lost 44% in the simulator
 
 struct Node { int id, x, y; vector<int> nb; int my = 0, opp = 0; int dist[50]; };
@@ -81,6 +88,72 @@ static int n;
 // Greedy formation: choose houses S to hold so that S plus the houses whose neighbours are all in S cover as many
 // triangle corners as possible (sum of covered corners squared per triangle), per walking distance of the units.
 // Assigns idle units (targets == -1) to the chosen houses.
+// minimum-cost assignment of rows to distinct columns (rows <= cols), cost[r][c]; returns the column of each row
+static vector<int> hungarian(const vector<vector<int>> &cost) {
+    int R = cost.size(), C = R ? cost[0].size() : 0;
+    const int INF = 1 << 29;
+    vector<int> u(R + 1), v(C + 1), p(C + 1), way(C + 1);
+    for (int i = 1; i <= R; i++) {
+        p[0] = i;
+        int j0 = 0;
+        vector<int> minv(C + 1, INF);
+        vector<char> used(C + 1, 0);
+        do {
+            used[j0] = 1;
+            int i0 = p[j0], delta = INF, j1 = 0;
+            for (int j = 1; j <= C; j++) if (!used[j]) {
+                int cur = cost[i0 - 1][j - 1] - u[i0] - v[j];
+                if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+                if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+            }
+            for (int j = 0; j <= C; j++) if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+            j0 = j1;
+        } while (p[j0] != 0);
+        do { int j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+    }
+    vector<int> col(R, -1);
+    for (int j = 1; j <= C; j++) if (p[j]) col[p[j] - 1] = j - 1;
+    return col;
+}
+
+// Target state: which triangles to complete with the units in `cells`, then the best unit for every corner slot.
+// Appends one (unit house, slot house) pair per assigned unit to moveFrom / moveTo.
+static void targetPlan(const vector<Tri> &tris, const vector<int> &cells, vector<int> &moveFrom, vector<int> &moveTo) {
+    int N = cells.size();
+    if (N == 0) return;
+    vector<int> slots(n, 0);  // units planned per house
+    vector<char> chosen(tris.size(), 0);
+    auto needAt = [&](int h) { return max(1, nodes[h].opp + 1); };
+    auto nearest = [&](int h) { int d = 1000; for (int c : cells) d = min(d, nodes[h].dist[c]); return d; };
+    vector<char> blocked(n, 0);  // corners of triangles I used and cannot recapture until their corners are empty
+    if (TARGET_AVOID) for (auto &t : tris) if (t.owner != 0 && !t.meCan) for (int c : t.c) blocked[c] = 1;
+    int budget = N;
+    while (budget > 0) {
+        int bi = -1, bneed = 0; double bgain = 0;
+        for (size_t t = 0; t < tris.size(); t++) {
+            if (chosen[t] || tris[t].owner == 0 || !tris[t].meCan) continue;
+            int need = 0, tmax = 0;
+            bool bad = false;
+            for (int c : tris[t].c) { bad |= blocked[c] != 0; if (slots[c] == 0) { need += needAt(c); tmax = max(tmax, nearest(c)); } }
+            if (bad) continue;
+            if (need > budget || tmax >= 1000) continue;
+            double gain = TARGET_METRIC ? 1.0 / (1 + tmax) - 1e-3 * need : 1.0 / ((1 + tmax) * max(0.5, (double)need));
+            if (gain > bgain) { bgain = gain; bi = t; bneed = need; }
+        }
+        if (bi < 0) break;
+        chosen[bi] = 1;
+        for (int c : tris[bi].c) if (slots[c] == 0) slots[c] = needAt(c);
+        budget -= bneed;
+    }
+    vector<int> slotHouse;
+    for (int h = 0; h < n; h++) for (int k = 0; k < slots[h]; k++) slotHouse.push_back(h);
+    if (slotHouse.empty()) return;
+    vector<vector<int>> cost(slotHouse.size(), vector<int>(N));
+    for (size_t r = 0; r < slotHouse.size(); r++) for (int c = 0; c < N; c++) cost[r][c] = min(nodes[slotHouse[r]].dist[cells[c]], 1000);
+    vector<int> col = hungarian(cost);
+    for (size_t r = 0; r < slotHouse.size(); r++) if (col[r] >= 0) { moveFrom.push_back(cells[col[r]]); moveTo.push_back(slotHouse[r]); }
+}
+
 static void formation(const vector<Tri> &tris, const vector<int> &cells, vector<int> &targets, const vector<char> &mustLeave) {
     vector<char> inS(n, 0), inO(n, 0);
     vector<int> missing(n);  // neighbours not in S
@@ -226,7 +299,8 @@ static string bossTurn(istream &cin, int turn) {
         }
         int bestCost = 4000;  // 4 x max distance + contested corners (ZONES), lower is better
         vector<int> moveFrom, moveTo;
-        if (cells.size() >= 3) {
+        if (TARGET) targetPlan(tris, cells, moveFrom, moveTo);
+        else if (cells.size() >= 3) {
             for (auto &t : tris) {
                 if (!(t.owner != 0 && t.meCan)) continue;
                 int perms[6][3] = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
@@ -245,7 +319,7 @@ static string bossTurn(istream &cin, int turn) {
                 }
             }
         }
-        if (GROWTH_MULTI && !moveFrom.empty()) {
+        if (GROWTH_MULTI && !TARGET && !moveFrom.empty()) {
             vector<int> freeCells(cells);
             for (int f : moveFrom) { auto it = find(freeCells.begin(), freeCells.end(), f); if (it != freeCells.end()) freeCells.erase(it); }
             vector<char> planned(n, 0);
@@ -308,7 +382,7 @@ static string bossTurn(istream &cin, int turn) {
             targets[i] = WANDER ? nb[rnd(nb.size())] : cells[i];
         }
         double sc = score(tris, targets);
-        for (int mut = 0; mut < 10000 && !targets.empty(); mut++) {
+        for (int mut = 0; mut < MUTATIONS && !targets.empty(); mut++) {
             int idx = rnd(targets.size());
             int backup = targets[idx];
             auto &nb = nodes[cells[idx]].nb;

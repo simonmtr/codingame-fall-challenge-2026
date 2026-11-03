@@ -316,6 +316,7 @@ struct Game {
         return true;
     }
     void runTasks(vector<Task> tasks) {
+        killedSurrounded = false;  // the referee resets this every turn (applyActions runs every frame), even without tasks
         while (true) {
             // peek: drop inapplicable, pick lowest priority group
             vector<Task> keep;

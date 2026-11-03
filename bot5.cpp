@@ -239,6 +239,7 @@ static inline void fApply(FastState &s, const FTask &t) {
     }
 }
 static void fRun(FastState &s, vector<FTask> tasks) {
+    s.killed = false;  // reset every turn, as in the referee
     vector<FTask> keep, group, rest, toApply, leftover;
     while (true) {
         keep.clear();

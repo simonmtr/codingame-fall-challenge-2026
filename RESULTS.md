@@ -16,7 +16,8 @@ Rank and score are read at 100% of the ranking games; later ranks drift as other
 | 41628406 | 2026-11-03 | bot6: bot5 + formation movement (hold houses with few units) | `submitted_41628406_bot6.cpp` | replaced at 56%: Silver 244/535 | 24.15 | 23/35 (66%) |
 | 41628455 | 2026-11-03 | bot7: bot5 + kill moves (group moves that surround enemy stacks) | `submitted_41628455_bot7.cpp` | Silver 229/538 | 25.78 | 41/67 (61%) |
 | 41628562 | 2026-11-03 | bot8: bot7 + defence (threat penalty, escape and reinforcement moves) + endgame unit weights | `submitted_41628562_bot8.cpp` | Silver 232/539 | 26.00 | 36/68 (53%) |
-| 41628714 | 2026-11-03 | bot9: bot8 + growth (spawn toward the next capture, several complete captures planned at once) | `submitted_41628714_bot9.cpp` | ranking | | |
+| 41628714 | 2026-11-03 | bot9: bot8 + growth (spawn toward the next capture, several complete captures planned at once) | `submitted_41628714_bot9.cpp` | Silver 226/542 | 26.61 | 40/68 (59%) |
+| 41628885 | 2026-11-03 | bot_v2_bossplan_refine_macros: 3-turn tree over whole-army plans (incl. bot9 base plan), plan refined unit by unit with triangle actions, kill/defence group moves and kicks | `submitted_41628885_bot_v2_bossplan_refine_macros.cpp` | ranking | | |
 
 ## Online tests
 
@@ -44,6 +45,11 @@ The simulator reproduces online games exactly: 19 replayed games (16 against lad
 | bot9 (bot8 + computed safe zones, guards, early home attacks) vs pool of top-3 bots (plain and jittered) | 58% ± 7 (200); bot8 74% ± 6 |
 | bot9 without guards (`ZONE_GUARDS=0`) / with lighter guards (largest stack only) | 72% / 58% (200): guards cost growth |
 | Growth (bot9 as submitted: both options) / spawn corner only / multi-capture only, vs pool | 75% / 70% / 76% (200); bot8 74% |
+| bot_v2 (tree over 5 own plans) vs bot9 | 0/4 games: own plans grow too slowly (9 units at turn 15 vs 18) |
+| bot_v2_bossplan (+ bot9 base plan as 6th plan) vs bot9 | 5% ± 7 (40); bot9 plan alone vs bot3 48% (integration check) |
+| bot_v2_bossplan_refine (+ unit-by-unit refinement) vs pool | 51% (tree share 0.5), 66% (0.3), 55-61% (other share/depth); extra rollout turns 22-30% |
+| bot_v2_bossplan_refine_macros vs pool | 76% ± 8 (100); bot9 75% |
+| Note | local win rates are against our own bot3-style bots and have not predicted ladder ranks (bot7/bot8 74% locally, ranked 229/232); decide with ladder and online paired games |
 | Early expansion phase (`EXPAND`, houses and corners weigh more for 25-60 turns) vs bot8 | 2-10% (40 per variant), rejected: units stopped growing |
 | bot4 vs bot3, online-equivalent search budget | 97% ± 2 (200) |
 
