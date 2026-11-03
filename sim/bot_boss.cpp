@@ -1,0 +1,151 @@
+// C++ port of referee/config/level3/Boss.cs (Bronze boss), used as local benchmark opponent.
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <queue>
+#include <random>
+#include <sstream>
+#include <string>
+#include <vector>
+using namespace std;
+
+struct Node { int id, x, y; vector<int> nb; int my = 0, opp = 0; int dist[50]; };
+struct Tri { int c[3]; int owner; bool meCan, oppCan; };
+static vector<Node> nodes;
+static mt19937 rng(0);
+static int rnd(int n) { return rng() % n; }
+
+static bool ccw(const Node &a, const Node &b, const Node &c) { return (c.y - a.y) * (b.x - a.x) > (b.y - a.y) * (c.x - a.x); }
+static bool isCrossing(int a1, int b1, int a2, int b2) {
+    int s[4] = {a1, b1, a2, b2};
+    sort(s, s + 4);
+    if (unique(s, s + 4) - s < 4) return false;
+    auto &A = nodes[a1], &B = nodes[b1], &C = nodes[a2], &D = nodes[b2];
+    return ccw(A, C, D) != ccw(B, C, D) && ccw(A, B, A) != ccw(A, B, D);
+}
+static bool canConnect(int a, int to) {
+    double dx = nodes[a].x - nodes[to].x, dy = nodes[a].y - nodes[to].y;
+    if (sqrt(dx * dx + dy * dy) > 400) return false;
+    for (auto &n2a : nodes) for (int n2b : n2a.nb) if (isCrossing(a, to, n2a.id, n2b)) return false;
+    return true;
+}
+static string move(int from, int target) {
+    if (from == target) return "";
+    int best = -1;
+    for (int v : nodes[from].nb) if (best < 0 || nodes[v].dist[target] < nodes[best].dist[target]) best = v;
+    return "MOVE " + to_string(from) + " " + to_string(best) + " 1";
+}
+static double score(const vector<Tri> &tris, const vector<int> &moveTo) {
+    double r = 0; int cnt[50] = {};
+    for (int t : moveTo) cnt[t]++;
+    for (auto &t : tris) {
+        if (t.meCan && cnt[t.c[0]] > 0 && cnt[t.c[1]] > 0 && cnt[t.c[2]] > 0) r++;
+        else if (t.owner != 0 && !t.meCan && cnt[t.c[0]] == 0 && cnt[t.c[1]] == 0 && cnt[t.c[2]] == 0) r += 0.5;
+    }
+    return r;
+}
+
+int main() {
+    int n; cin >> n;
+    nodes.resize(n);
+    for (int i = 0; i < n; i++) { int id; cin >> id; nodes[id].id = id; cin >> nodes[id].x >> nodes[id].y; }
+    while (true) {
+        int s0, s1; if (!(cin >> s0 >> s1)) break;
+        for (auto &nd : nodes) { nd.nb.clear(); nd.my = nd.opp = 0; }
+        for (int i = 0; i < n; i++) { int id; cin >> id; cin >> nodes[id].my >> nodes[id].opp; }
+        int pc; cin >> pc;
+        for (int i = 0; i < pc; i++) { int a, b; cin >> a >> b; nodes[a].nb.push_back(b); nodes[b].nb.push_back(a); }
+        int tc; cin >> tc;
+        vector<Tri> tris(tc);
+        for (auto &t : tris) { int m, o; cin >> t.c[0] >> t.c[1] >> t.c[2] >> t.owner >> m >> o; t.meCan = m; t.oppCan = o; }
+        int lc; cin >> lc; for (int i = 0; i < lc; i++) { int a, b; cin >> a >> b; }
+        for (auto &nd : nodes) {
+            for (int i = 0; i < 50; i++) nd.dist[i] = 1000;
+            queue<int> q; q.push(nd.id); nd.dist[nd.id] = 0;
+            while (!q.empty()) { int c = q.front(); q.pop(); for (int v : nodes[c].nb) if (nd.dist[v] == 1000) { nd.dist[v] = nd.dist[c] + 1; q.push(v); } }
+        }
+        vector<int> cells;
+        for (auto &nd : nodes) for (int i = 0; i < nd.my; i++) cells.push_back(nd.id);
+        string solution;
+        auto neighborsOf = [&](const Tri &t) { vector<int> r; for (int c : t.c) for (int v : nodes[c].nb) r.push_back(v); return r; };
+        if (cells.size() > 20) {
+            vector<int> mine;
+            for (int i = 0; i < tc; i++) if (tris[i].owner == 0 && nodes[tris[i].c[0]].my > 0 && nodes[tris[i].c[1]].my > 0 && nodes[tris[i].c[2]].my > 0) mine.push_back(i);
+            if (!mine.empty()) {
+                auto maxOpp = [&](int ti) { int m = -1; for (int v : neighborsOf(tris[ti])) m = max(m, nodes[v].opp); return m; };
+                int src = mine[0];
+                for (int ti : mine) if (maxOpp(ti) > maxOpp(src)) src = ti;
+                auto nbs = neighborsOf(tris[src]);
+                int attack = nbs[0];
+                for (int v : nbs) if (nodes[v].opp > nodes[attack].opp) attack = v;
+                string ts = to_string(tris[src].c[0]) + " " + to_string(tris[src].c[1]) + " " + to_string(tris[src].c[2]);
+                if (nodes[attack].opp > 1) solution = "ATTACK " + ts + " " + to_string(attack) + ";MSG ATTACK!;";
+                for (int corner : tris[src].c) {
+                    if (solution != "") break;
+                    for (auto &p : nodes) if (p.dist[corner] == 2 && canConnect(corner, p.id)) {
+                        int o[2], m = 0; for (int c : tris[src].c) if (c != corner) o[m++] = c;
+                        solution = "ADD_PATH " + to_string(corner) + " " + to_string(o[0]) + " " + to_string(o[1]) + " " + to_string(p.id) + ";";
+                        for (int c : tris[src].c) { auto it = find(cells.begin(), cells.end(), c); if (it != cells.end()) cells.erase(it); nodes[c].my--; }
+                        tris[src].owner = -1;
+                        break;
+                    }
+                }
+            }
+        }
+        int bestCost = 1000;
+        vector<int> moveFrom, moveTo;
+        if (cells.size() >= 3) {
+            for (auto &t : tris) {
+                if (!(t.owner != 0 && t.meCan)) continue;
+                int perms[6][3] = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+                for (auto &pm : perms) {
+                    vector<int> sources, free_(cells), corners = {t.c[pm[0]], t.c[pm[1]], t.c[pm[2]]};
+                    int cur = 0;
+                    for (int target : corners) {
+                        int idx = 0;
+                        for (size_t i = 1; i < free_.size(); i++) if (nodes[target].dist[free_[i]] < nodes[target].dist[free_[idx]]) idx = i;
+                        sources.push_back(free_[idx]); free_.erase(free_.begin() + idx);
+                        cur = max(cur, nodes[sources.back()].dist[target]);
+                    }
+                    if (cur < bestCost) { bestCost = cur; moveFrom = sources; moveTo = corners; }
+                }
+            }
+        }
+        // Mutate
+        vector<int> targets(cells.size(), -1);
+        for (size_t i = 0; i < moveFrom.size(); i++)
+            for (size_t j = 0; j < targets.size(); j++) if (targets[j] == -1 && cells[j] == moveFrom[i]) { targets[j] = moveTo[i]; break; }
+        for (size_t i = 0; i < targets.size(); i++) if (targets[i] == -1) { auto &nb = nodes[cells[i]].nb; targets[i] = nb[rnd(nb.size())]; }
+        double sc = score(tris, targets);
+        for (int mut = 0; mut < 10000 && !targets.empty(); mut++) {
+            int idx = rnd(targets.size());
+            int backup = targets[idx];
+            auto &nb = nodes[cells[idx]].nb;
+            targets[idx] = nb[rnd(nb.size())];
+            double ns = score(tris, targets);
+            if (ns >= sc) sc = ns; else targets[idx] = backup;
+        }
+        for (size_t i = 0; i < cells.size(); i++) solution += (i ? ";" : "") + move(cells[i], targets[i]);
+        int unitCount = cells.size();
+        for (auto &t : tris) {
+            if (t.owner != 0) continue;
+            if (unitCount++ < n) {
+                vector<int> corners = {t.c[0], t.c[1], t.c[2]};
+                stable_sort(corners.begin(), corners.end(), [&](int a, int b) {
+                    int ca = count(targets.begin(), targets.end(), a), cb = count(targets.begin(), targets.end(), b);
+                    if (ca != cb) return ca < cb;
+                    return nodes[a].nb.size() > nodes[b].nb.size();
+                });
+                double best = -1e9; int spawn = corners[0];
+                for (int c : corners) {
+                    targets.push_back(c); double ts = score(tris, targets); targets.pop_back();
+                    if (ts > best) { best = ts; spawn = c; }
+                }
+                int o[2], m = 0; for (int c : t.c) if (c != spawn) o[m++] = c;
+                solution += ";SPAWN " + to_string(spawn) + " " + to_string(o[0]) + " " + to_string(o[1]);
+                targets.push_back(spawn);
+            }
+        }
+        cout << solution << endl;
+    }
+}
