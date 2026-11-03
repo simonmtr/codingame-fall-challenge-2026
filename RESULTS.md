@@ -1,0 +1,37 @@
+# Results
+
+Ladder results of every submission, and the tests behind them. Update after each submission reaches 100% of its ranking games.
+
+## Submissions
+
+Rank and score are read at 100% of the ranking games; later ranks drift as other players resubmit.
+
+| Submission | Date (UTC) | Bot | Code | Final league rank | Score | Battles won |
+|---|---|---|---|---|---|---|
+| 41626742 | 2026-11-03 | bot3: Bronze boss logic, attacks only above 40 units at 8+ enemies | not saved | Bronze: promoted to Silver; Silver 270/487 | | Bronze: 70/100 |
+| 41626970 | 2026-11-03 | bot3: up to 3 attacks per turn at 5+ enemies, no `ADD_PATH` | `submissions_v1_attack.cpp` | Silver 264/492 | | |
+| 41627136 | 2026-11-03 | bot3 + SAFE (re-route units about to be surrounded) | `candidate_safe.cpp` | Silver 275/509 | 20.39 | |
+| 41627921 | 2026-11-03 | bot4: bot3 plan + engine search (MARGIN=2), goal-driven idle units, O3 pragma | `submitted_41627921_bot4.cpp` | Silver 209/519 | 26.00 | 37/63 (59%) |
+| 41628214 | 2026-11-03 | bot5: bot4 + fast turn simulation (6x) + iterated local search (18x evaluations) | `submitted_41628214_bot5.cpp` | Silver 214/530 | 26.51 | 36/67 (54%) |
+
+## Online tests
+
+| Test | Result |
+|---|---|
+| bot3 vs bot4 (older build: no O3, no goals), paired games on the same map, 37 Silver players ranked 100-337 (`battles/ab40.tsv`) | bot4 won 20, bot3 13; only bot4 won 8, only bot3 won 1; sign test p = 0.039 |
+| bot3 without and with SAFE, 8 players ranked 150-227 | 1 vs 2 wins; units lost to surrounds 201 vs 108 |
+| bot3 vs bot4, 8 + 7 players | 2 vs 4 wins (inconclusive) |
+| Turn time online vs local (same game) | local -O2 2.0 ms; online O3 14.5 ms; online without pragma 27.2 ms |
+
+## Simulator checks and tests
+
+The simulator reproduces online games exactly: 19 replayed games (16 against ladder players with their recorded moves, 3 between our own versions) matched on every turn and in the final score (`tools/replay_check.sh`). Its opponents are all bot3-family bots, so its win rates overstate gains against the ladder.
+
+| Change | Win rate (games) |
+|---|---|
+| SAFE vs previous bot3 | 57% ± 5 (400) |
+| Idle units stay instead of wandering (`WANDER=0`) | 2% (200), rejected |
+| Keep 1 / 2 / 4 triangles unspent (`SPAWN_MIN_TRIS`) | 20% / 4% / 2% (200), rejected |
+| Goal-driven idle units (`GOALS=1`, `GOAL_STRICT=0`) vs bot3 | 63% ± 5 (400) |
+| Goals with strict acceptance (`GOAL_STRICT=1`) vs bot3 | 44% (200), rejected |
+| bot4 vs bot3, online-equivalent search budget | 97% ± 2 (200) |
