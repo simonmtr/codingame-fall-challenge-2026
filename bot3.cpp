@@ -18,7 +18,12 @@ static const int SPAWN_MIN_TRIS = envd("SPAWN_MIN_TRIS", 0), SPAWN_STOP_TURN = e
 static const int WANDER = envd("WANDER", 1), SAFE = envd("SAFE", 1);
 // GOALS 1 = idle units walk to the nearest house that needs units (capturable corner or enemy-held house) instead of randomly,
 // and always leave corners of used triangles so those can be recaptured
-static const int GOALS = envd("GOALS", 1), GOAL_ENEMY = envd("GOAL_ENEMY", 1), GOAL_STRICT = envd("GOAL_STRICT", 0);  // strict acceptance lost 44% in the simulator
+#ifndef BOT3_GOALS_DEFAULT
+#define BOT3_GOALS_DEFAULT 1
+#endif
+// GOALS 2 = formation: first send idle units to houses chosen so that few units own many houses (an empty house is owned
+// when all its neighbours are held), then GOALS 1 for the rest
+static const int GOALS = envd("GOALS", BOT3_GOALS_DEFAULT), GOAL_ENEMY = envd("GOAL_ENEMY", 1), GOAL_STRICT = envd("GOAL_STRICT", 0);  // strict acceptance lost 44% in the simulator
 
 struct Node { int id, x, y; vector<int> nb; int my = 0, opp = 0; int dist[50]; };
 struct Tri { int c[3]; int owner; bool meCan, oppCan; };
@@ -57,6 +62,67 @@ static double score(const vector<Tri> &tris, const vector<int> &moveTo) {
 }
 
 static int n;
+
+// Greedy formation: choose houses S to hold so that S plus the houses whose neighbours are all in S cover as many
+// triangle corners as possible (sum of covered corners squared per triangle), per walking distance of the units.
+// Assigns idle units (targets == -1) to the chosen houses.
+static void formation(const vector<Tri> &tris, const vector<int> &cells, vector<int> &targets, const vector<char> &mustLeave) {
+    vector<char> inS(n, 0), inO(n, 0);
+    vector<int> missing(n);  // neighbours not in S
+    for (int v = 0; v < n; v++) missing[v] = nodes[v].nb.size();
+    vector<vector<int>> triOf(n);
+    vector<int> k(tris.size(), 0);
+    vector<char> counts(tris.size(), 0);
+    for (size_t t = 0; t < tris.size(); t++) {
+        counts[t] = tris[t].owner == 0 || tris[t].meCan;
+        for (int c : tris[t].c) triOf[c].push_back(t);
+    }
+    auto addToO = [&](int v, vector<pair<int, int>> *undo) {
+        if (inO[v]) return;
+        inO[v] = 1;
+        for (int t : triOf[v]) if (counts[t]) { if (undo) undo->push_back({t, k[t]}); k[t]++; }
+    };
+    auto addToS = [&](int h) {
+        inS[h] = 1;
+        addToO(h, nullptr);
+        for (int w : nodes[h].nb) if (--missing[w] == 0 && !inS[w]) addToO(w, nullptr);
+    };
+    auto gainOf = [&](int h) {  // coverage gain of adding h to S, without changing state
+        double g = 0;
+        vector<int> joined;
+        if (!inO[h]) joined.push_back(h);
+        for (int w : nodes[h].nb) if (!inS[w] && !inO[w] && missing[w] == 1) joined.push_back(w);
+        map<int, int> extra;
+        for (int v : joined) for (int t : triOf[v]) if (counts[t]) extra[t]++;
+        for (auto &e : extra) { int a = k[e.first], b = a + e.second; g += b * b - a * a; }
+        return g;
+    };
+    // houses already targeted by planned moves are held
+    for (size_t i = 0; i < targets.size(); i++) if (targets[i] >= 0 && !inS[targets[i]]) addToS(targets[i]);
+    vector<int> idle;
+    for (size_t i = 0; i < targets.size(); i++) if (targets[i] == -1) idle.push_back(i);
+    while (!idle.empty()) {
+        int bestH = -1; double bestScore = 0; vector<int> bestUnits;
+        for (int h = 0; h < n; h++) {
+            if (inS[h] || mustLeave[h] || nodes[h].nb.empty()) continue;
+            int need = nodes[h].opp + 1;
+            if (need > (int)idle.size()) continue;
+            double g = gainOf(h);
+            if (g <= 0) continue;
+            vector<int> order(idle);
+            nth_element(order.begin(), order.begin() + (need - 1), order.end(), [&](int a, int b) { return nodes[h].dist[cells[a]] < nodes[h].dist[cells[b]]; });
+            double cost = 0;
+            for (int j = 0; j < need; j++) cost += nodes[h].dist[cells[order[j]]];
+            if (cost >= 1000) continue;
+            double sc = g / (1.0 + cost);
+            if (sc > bestScore) { bestScore = sc; bestH = h; bestUnits.assign(order.begin(), order.begin() + need); }
+        }
+        if (bestH < 0) break;
+        addToS(bestH);
+        for (int u : bestUnits) { targets[u] = bestH; idle.erase(find(idle.begin(), idle.end(), u)); }
+    }
+}
+
 static void bossInit(istream &cin) {
     cin >> n;
     nodes.resize(n);
@@ -146,6 +212,7 @@ static string bossTurn(istream &cin, int turn) {
             }
             if (GOAL_ENEMY) for (int h = 0; h < n; h++) if (nodes[h].opp > nodes[h].my) demand[h] = max(demand[h], nodes[h].opp - nodes[h].my + 1);
             for (size_t i = 0; i < targets.size(); i++) if (targets[i] >= 0) demand[targets[i]]--;
+            if (GOALS == 2) formation(tris, cells, targets, mustLeave);
             for (size_t i = 0; i < targets.size(); i++) {
                 if (targets[i] != -1) continue;
                 int from = cells[i], goal = -1;
