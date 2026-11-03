@@ -16,6 +16,7 @@ Rank and score are read at 100% of the ranking games; later ranks drift as other
 | 41628406 | 2026-11-03 | bot6: bot5 + formation movement (hold houses with few units) | `submitted_41628406_bot6.cpp` | replaced at 56%: Silver 244/535 | 24.15 | 23/35 (66%) |
 | 41628455 | 2026-11-03 | bot7: bot5 + kill moves (group moves that surround enemy stacks) | `submitted_41628455_bot7.cpp` | Silver 229/538 | 25.78 | 41/67 (61%) |
 | 41628562 | 2026-11-03 | bot8: bot7 + defence (threat penalty, escape and reinforcement moves) + endgame unit weights | `submitted_41628562_bot8.cpp` | Silver 232/539 | 26.00 | 36/68 (53%) |
+| 41628714 | 2026-11-03 | bot9: bot8 + growth (spawn toward the next capture, several complete captures planned at once) | `submitted_41628714_bot9.cpp` | ranking | | |
 
 ## Online tests
 
@@ -42,6 +43,7 @@ The simulator reproduces online games exactly: 19 replayed games (16 against lad
 | bot8 (defence, before endgame weights) vs bot7 / bot5 | 45% ± 15 / 70% ± 14 (40) |
 | bot9 (bot8 + computed safe zones, guards, early home attacks) vs pool of top-3 bots (plain and jittered) | 58% ± 7 (200); bot8 74% ± 6 |
 | bot9 without guards (`ZONE_GUARDS=0`) / with lighter guards (largest stack only) | 72% / 58% (200): guards cost growth |
+| Growth (bot9 as submitted: both options) / spawn corner only / multi-capture only, vs pool | 75% / 70% / 76% (200); bot8 74% |
 | Early expansion phase (`EXPAND`, houses and corners weigh more for 25-60 turns) vs bot8 | 2-10% (40 per variant), rejected: units stopped growing |
 | bot4 vs bot3, online-equivalent search budget | 97% ± 2 (200) |
 

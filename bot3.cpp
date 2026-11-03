@@ -32,6 +32,12 @@ static const int WANDER = envd("WANDER", 1), SAFE = envd("SAFE", 1);
 // if the units within one step can cover it, else they are given up; captures prefer safe triangles; an enemy stack that
 // could take a corner of my triangle is attacked from ZONE_ATK units.
 static const int ZONES = envd("ZONES", BOT3_ZONES_DEFAULT), ZONE_ATK = envd("ZONE_ATK", 3), ZONE_GUARDS = envd("ZONE_GUARDS", 1), ZONE_GUARD_SUM = envd("ZONE_GUARD_SUM", 1), ZONE_PREFER = envd("ZONE_PREFER", 1);
+#ifndef BOT3_GROWTH_DEFAULT
+#define BOT3_GROWTH_DEFAULT 0
+#endif
+// growth: GROWTH_SPAWN spawns on the corner nearest the next capturable corner (the new unit moves next turn);
+// GROWTH_MULTI plans complete captures (all three corners) for as many triangles as the free units allow, not just one
+static const int GROWTH_SPAWN = envd("GROWTH_SPAWN", BOT3_GROWTH_DEFAULT), GROWTH_MULTI = envd("GROWTH_MULTI", BOT3_GROWTH_DEFAULT);
 static const int GOALS = envd("GOALS", BOT3_GOALS_DEFAULT), GOAL_ENEMY = envd("GOAL_ENEMY", 1), GOAL_STRICT = envd("GOAL_STRICT", 0);  // strict acceptance lost 44% in the simulator
 
 struct Node { int id, x, y; vector<int> nb; int my = 0, opp = 0; int dist[50]; };
@@ -239,6 +245,36 @@ static string bossTurn(istream &cin, int turn) {
                 }
             }
         }
+        if (GROWTH_MULTI && !moveFrom.empty()) {
+            vector<int> freeCells(cells);
+            for (int f : moveFrom) { auto it = find(freeCells.begin(), freeCells.end(), f); if (it != freeCells.end()) freeCells.erase(it); }
+            vector<char> planned(n, 0);
+            for (int c : moveTo) planned[c] = 1;
+            while (true) {
+                int bestKey = 1 << 30; vector<int> bf, bt;
+                for (auto &t : tris) {
+                    if (!(t.owner != 0 && t.meCan)) continue;
+                    vector<int> need;
+                    for (int c : t.c) if (!planned[c]) need.push_back(c);
+                    if (need.empty() || need.size() > freeCells.size()) continue;
+                    vector<int> fr(freeCells), from;
+                    int key = 0;
+                    for (int c : need) {  // nearest free unit per missing corner
+                        int idx = 0;
+                        for (size_t i = 1; i < fr.size(); i++) if (nodes[c].dist[fr[i]] < nodes[c].dist[fr[idx]]) idx = i;
+                        key = max(key, nodes[c].dist[fr[idx]]);
+                        from.push_back(fr[idx]); fr.erase(fr.begin() + idx);
+                    }
+                    if (ZONES && ZONE_PREFER) key = 4 * key + (int)need.size();
+                    if (key < bestKey && key < 1000) { bestKey = key; bf = from; bt = need; }
+                }
+                if (bf.empty()) break;
+                for (size_t k = 0; k < bf.size(); k++) {
+                    moveFrom.push_back(bf[k]); moveTo.push_back(bt[k]); planned[bt[k]] = 1;
+                    freeCells.erase(find(freeCells.begin(), freeCells.end(), bf[k]));
+                }
+            }
+        }
         // Mutate
         vector<int> targets(cells.size(), -1);
         for (size_t i = 0; i < moveFrom.size(); i++)
@@ -326,10 +362,15 @@ static string bossTurn(istream &cin, int turn) {
                     if (ca != cb) return ca < cb;
                     return nodes[a].nb.size() > nodes[b].nb.size();
                 });
-                double best = -1e9; int spawn = corners[0];
+                double best = -1e9; int spawn = corners[0], bestNext = 1 << 30;
                 for (int c : corners) {
                     targets.push_back(c); double ts = score(tris, targets); targets.pop_back();
-                    if (ts > best) { best = ts; spawn = c; }
+                    int next = 0;
+                    if (GROWTH_SPAWN) {  // steps to the nearest corner of a triangle I can capture and do not hold
+                        next = 1000;
+                        for (auto &u : tris) if (u.owner != 0 && u.meCan) for (int x : u.c) if (nodes[x].my <= nodes[x].opp) next = min(next, nodes[x].dist[c]);
+                    }
+                    if (next < bestNext || (next == bestNext && ts > best)) { bestNext = next; best = ts; spawn = c; }
                 }
                 int o[2], m = 0; for (int c : t.c) if (c != spawn) o[m++] = c;
                 solution += ";SPAWN " + to_string(spawn) + " " + to_string(o[0]) + " " + to_string(o[1]);
