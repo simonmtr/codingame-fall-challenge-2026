@@ -17,7 +17,7 @@ Rank and score are read at 100% of the ranking games; later ranks drift as other
 | 41628455 | 2026-11-03 | bot7: bot5 + kill moves (group moves that surround enemy stacks) | `submitted_41628455_bot7.cpp` | Silver 229/538 | 25.78 | 41/67 (61%) |
 | 41628562 | 2026-11-03 | bot8: bot7 + defence (threat penalty, escape and reinforcement moves) + endgame unit weights | `submitted_41628562_bot8.cpp` | Silver 232/539 | 26.00 | 36/68 (53%) |
 | 41628714 | 2026-11-03 | bot9: bot8 + growth (spawn toward the next capture, several complete captures planned at once) | `submitted_41628714_bot9.cpp` | Silver 226/542 | 26.61 | 40/68 (59%) |
-| 41628885 | 2026-11-03 | bot_v2_bossplan_refine_macros: 3-turn tree over whole-army plans (incl. bot9 base plan), plan refined unit by unit with triangle actions, kill/defence group moves and kicks | `submitted_41628885_bot_v2_bossplan_refine_macros.cpp` | ranking | | |
+| 41628885 | 2026-11-03 | bot_v2_bossplan_refine_macros: 3-turn tree over whole-army plans (incl. bot9 base plan), plan refined unit by unit with triangle actions, kill/defence group moves and kicks | `submitted_41628885_bot_v2_bossplan_refine_macros.cpp` | Silver 256/650 | 27.17 | 114/260 (44%) |
 
 ## Online tests
 
