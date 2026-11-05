@@ -8,7 +8,7 @@ struct Bot {
         if (pid == 0) {
             dup2(to[0], 0); dup2(from[1], 1);
             close(to[0]); close(to[1]); close(from[0]); close(from[1]);
-            int dn = open("/dev/null", 1); dup2(dn, 2);
+            if (!getenv("BOTERR")) { int dn = open("/dev/null", 1); dup2(dn, 2); }  // BOTERR=1: keep bot stderr
             execl("/bin/sh", "sh", "-c", cmd.c_str(), (char *)nullptr); _exit(1);
         }
         close(to[0]); close(from[1]); in = to[1]; out = from[0];
@@ -69,8 +69,9 @@ Result play(Game g, const string &cmd0, const string &cmd1, bool verbose) {
             double ms = chrono::duration<double, milli>(chrono::steady_clock::now() - st).count();
             bots[p].maxMs = max(bots[p].maxMs, ms);
             if (turn > 1 && ms > 50) bots[p].slow++;
+            if (getenv("TIMES")) fprintf(stderr, "T %d %d %.2f %d %d\n", turn, p, ms, g.totalUnits(p), g.totalUnits(1 - p));
             if (!ok) { dead[p] = true; why[p] = "timeout/crash"; continue; }
-            if (verbose && turn <= 3) fprintf(stderr, "  p%d: %s\n", p, line.c_str());
+            if (verbose && turn <= (getenv("VTURNS") ? atoi(getenv("VTURNS")) : 3)) fprintf(stderr, "  p%d: %s\n", p, line.c_str());
             if (getenv("TRACE")) {  // TRACE=<prefix>: write each player's output lines to <prefix>.0 / <prefix>.1
                 static FILE *tf[2] = {nullptr, nullptr};
                 if (!tf[p]) tf[p] = fopen((string(getenv("TRACE")) + "." + to_string(p)).c_str(), "w");

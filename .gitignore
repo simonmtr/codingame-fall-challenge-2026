@@ -12,3 +12,13 @@ submit_bot*.cpp
 # downloaded game logs (re-fetchable by id)
 battles/*.log
 battles/*.json
+
+# arena runtime state, build cache and binary
+arena/data/
+arena/build/
+arena/arena
+
+# batch engine binary and game outputs
+batch/batch
+batch/out/
+work/

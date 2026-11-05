@@ -37,6 +37,7 @@ struct Game {
     int score[2] = {0, 0};
     vector<Tri> tri;
     bool killedSurrounded = false;
+    int league = LEAGUE;  // per game, so one process can run games of different leagues
 
     bool adjacent(int a, int b) const { return find(nb[a].begin(), nb[a].end(), b) != nb[a].end(); }
     void addEdge(int a, int b) {
@@ -307,8 +308,8 @@ struct Game {
                 if (bad) continue;
                 t.type = k == "SPAWN" ? 2 : k == "ATTACK" ? 0 : k == "ADD_PATH" ? 3 : 4;
                 if (t.type == 3) t.cost = dist2(t.a, t.d);
-                if (t.type == 0 && LEAGUE < 2) continue;
-                if (t.type >= 3 && LEAGUE < 3) continue;
+                if (t.type == 0 && league < 2) continue;
+                if (t.type >= 3 && league < 3) continue;
             }
             if (!canApplyStrict(t)) continue;
             out.push_back(t);

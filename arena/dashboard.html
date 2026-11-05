@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TryAngle Arena</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--text:#e6e8ee;--mute:#8b93a7;--p0:#4e9cff;--p1:#ff6b5e;--good:#3fbf7f;--bad:#e5534b;--warn:#d9a33a;--acc:#9b7bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:12.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden;position:sticky;top:0;z-index:5;background:#12151bee;row-gap:4px;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:6px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:14px;margin:0 6px 0 0}h2{font-size:11px;margin:0 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--mute)}.chip b{color:var(--text)}
+main{padding:10px 14px;display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;overflow:auto}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
+@media(max-width:1100px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}.c3{grid-column:span 6}}
+.kpi .v{font-size:22px;font-weight:650;line-height:1.15}.kpi .s{color:var(--mute);font-size:11px}
+table{border-collapse:collapse;width:100%}th,td{padding:2px 5px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mute);font-weight:500;font-size:11px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}tr.retired{opacity:.4}tr.click{cursor:pointer}tr.click:hover,tr.hl{background:#1e2230}
+button,select,input{background:#20242e;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:2px 7px;font:inherit}button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}button.ico{padding:1px 5px;color:var(--mute)}button.ico.on{color:var(--acc);border-color:var(--acc)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}.d-best{background:var(--good);box-shadow:0 0 0 2px #3fbf7f44}.d-good{background:var(--good)}.d-bad{background:var(--bad)}.d-unsure{background:#59617a}
+.badge{border-radius:4px;padding:0 5px;font-size:10.5px;font-weight:600}.b-good{background:#3fbf7f22;color:var(--good)}.b-unsure{background:#8b93a722;color:var(--mute)}
+.bar{position:relative;height:8px;width:100px;background:#20242e;border-radius:3px;display:inline-block;vertical-align:middle}.bar i{position:absolute;top:0;bottom:0;background:#9b7bff55;border-radius:3px}.bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--acc)}.bar s{position:absolute;top:0;bottom:0;width:1px;background:var(--mute)}
+.div{position:relative;height:10px;width:120px;display:inline-block;vertical-align:middle}.div:before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mute)}.div i{position:absolute;top:0;bottom:0;border-radius:2px}
+.mute{color:var(--mute)}.small{font-size:11px}.p0{color:var(--p0)}.p1{color:var(--p1)}.pos{color:var(--good)}.neg{color:var(--bad)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.scroll{max-height:420px;overflow:auto}
+details{margin-top:6px}summary{cursor:pointer;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+#events{font:11px/1.5 ui-monospace,Menlo,monospace;max-height:180px;overflow:auto;color:var(--mute)}
+canvas{width:100%;background:#0b0d11;border-radius:6px;border:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:10}.modal.on{display:flex}
+.modal .card{max-width:560px;width:92%}
+pre{white-space:pre-wrap;font:11px ui-monospace,Menlo,monospace;color:var(--mute);margin:4px 0}
+.cell{text-align:center;min-width:36px}
+.hb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default}.ctl{flex-shrink:0}.pvs{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hl2{color:var(--mute);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-right:4px}
+.more details{border-top:1px solid var(--line);padding:4px 0}.more details:first-child{border-top:0}
+td.pv{white-space:normal;max-width:420px}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f4f5f8;--card:#ffffff;--line:#e2e5ec;--text:#1b1f2a;--mute:#5f677a;--p0:#1f6fe0;--p1:#d63c2f;--good:#1f9a5c;--bad:#c9372f;--warn:#b7791f;--acc:#6b4fe0}
+ :root:not([data-theme="dark"]) header{background:#f4f5f8ee} :root:not([data-theme="dark"]) button,:root:not([data-theme="dark"]) select,:root:not([data-theme="dark"]) input{background:#eef0f5}
+ :root:not([data-theme="dark"]) canvas{background:#e9ecf2} :root:not([data-theme="dark"]) tr.click:hover{background:#eef0f5}}
+.ctl{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px}.ctl label{color:var(--mute)}.ctl input{font-weight:600}
+.gbar{display:inline-block;width:70px;height:6px;background:#20242e;border-radius:3px;vertical-align:middle;margin-left:5px;position:relative}.gbar i{position:absolute;left:0;top:0;bottom:0;background:var(--p0);border-radius:3px;opacity:.7}
+.vs{font-size:11px;font-weight:600;border-radius:4px;padding:0 5px}.vs-lead{background:#3fbf7f22;color:var(--good)}.vs-close{background:#d9a33a22;color:var(--warn)}.vs-worse{background:#e5534b1c;color:var(--bad)}
+tr.lead td{background:#3fbf7f10}.live{font-size:10px;font-weight:700;color:var(--p0);border:1px solid var(--p0);border-radius:4px;padding:0 4px;margin-left:5px}
+.wk{display:flex;gap:6px;align-items:center;padding:2px 0;border-bottom:1px solid var(--line);cursor:pointer}.wk:hover{background:#1e2230}.wk .t{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hb" id="hLad"><span class="hl2">Live</span> <b id="kLad">–</b> <span id="kLadS" class="mute"></span><span id="kLadB" hidden></span></div>
+  <div class="hb" id="hBest"><span class="hl2">Best</span> <b id="kBest">–</b> <span id="kBestS" class="small mute"></span><span id="kBestAll" hidden></span></div>
+  <div class="hb" id="hGames"><span class="hl2">Games</span> <b id="kGames">–</b> <span id="kGamesS" class="small mute"></span><span id="kGamesB" hidden></span></div>
+  <span style="flex:1"></span>
+  <div class="ctl">
+    <label title="search iterations per turn for plugin bots without their own ITERS param; 0 = time budget (budget / speedup). Changing it restarts those bots' ratings.">iters <input id="cIters" type="number" min="0" max="100000" step="10" style="width:70px"> <span id="cItersH" class="small mute"></span></label>
+    <label title="parallel games (worker threads)">cores <input id="cJobs" type="number" min="0" max="16" style="width:46px"> <span id="cJobsH" class="small mute"></span></label>
+    <button id="bPause">Pause</button>
+  </div>
+</header>
+<main>
+  <section class="card c12">
+    <div class="row" style="margin-top:0"><h2 style="margin:0">Leaderboard</h2><span class="small mute" id="lbHelp">vs #1: Elo gap and how sure (z = gap / combined σ) · h2h: direct games against #1</span><span style="flex:1"></span>
+      <label class="small mute"><input type="checkbox" id="fRetired"> <span id="fRetiredL">show retired</span></label></div>
+    <div class="scroll" style="max-height:none"><table><thead><tr><th class="num">#</th><th>strategy</th><th class="num">Elo</th><th>±2σ</th><th>vs #1</th><th class="num">h2h vs #1</th><th>games</th><th class="num">W–L</th><th class="num">win%</th><th></th></tr></thead><tbody id="strats"></tbody></table></div>
+  </section>
+
+  <section class="card c12 more">
+    <details data-k="cgrank"><summary>CodinGame league rank over time</summary><div id="progress" class="mute small">–</div></details>
+    <details data-k="playing"><summary>Now playing · <span id="sBusy">–</span> busy · <span id="sGpm">–</span> games/min · <span id="sGames">–</span> games <span id="sRated"></span> · queue <span id="sQueue">–</span> <span id="sLadder" style="display:none"></span></summary>
+      <div id="workers"></div></details>
+    <details data-k="events"><summary>Events</summary><div id="events"></div></details>
+    <details data-k="settings"><summary>Arena settings</summary>
+      <div class="row"><label class="mute small">league <select id="cLeague"><option>1</option><option>2</option><option>3</option></select></label>
+      <label class="mute small">speedup <input id="cSpeed" type="number" step="0.5" style="width:50px" title="wall-time divisor for process bots"></label></div></details>
+    <details data-k="planner"><summary>Frontier planner · live weight population</summary>
+      <div id="plannerSummary" class="small mute">Waiting for frontier planner candidates…</div>
+      <div id="plannerEffects" class="small" style="margin:5px 0"></div>
+      <div id="plannerWeights" class="scroll" style="max-height:460px"></div></details>
+    <details data-k="flags"><summary><span id="flagTitle">Strategy flags / params</span> · <span id="kFlags"></span> <span id="kFlagsS"></span><span id="flagSrc"></span></summary>
+      <div class="small mute" id="flagHelp"></div>
+      <div id="flags" class="scroll mute" style="max-height:380px">–</div>
+      <div class="row"><select id="comboBase"></select>
+        <button id="bAbl" title="one strategy per flag, that flag off">ablations</button>
+        <button id="bPairs" title="every pair of flags off">pairs off</button>
+        <button id="bRand" title="8 random flag combinations">8 random</button></div>
+      <div id="combos" class="mute small">–</div></details>
+    <details data-k="h2h"><summary>Head to head (row's win %, top 12)</summary><div id="h2h" class="mute">–</div></details>
+    <details data-k="ships"><summary>Shipped submissions</summary><div id="ships" class="small mute">–</div></details>
+    <details data-k="add"><summary>Add strategy · evolution</summary>
+      <div class="row"><input id="aName" placeholder="name" style="width:140px"><select id="aSrc"></select><input id="aParams" placeholder="KEY=VAL KEY=VAL" style="flex:1;min-width:160px"><input id="aNote" placeholder="note" style="width:160px"><button id="bAdd" class="primary">Add</button></div>
+      <div id="aParamList" class="small mute"></div>
+      <div class="row">Evolution (weights only): <select id="eBase"></select> pop <input id="ePop" type="number" style="width:46px"> min games <input id="eMin" type="number" style="width:54px"> σ <input id="eSig" type="number" step="0.05" style="width:54px"><button id="bEvo">Start</button></div></details>
+  </section>
+
+  <section style="display:none">
+    <span id="rTitle"></span><canvas id="cv" width="1920" height="1080"></canvas><button id="rPlay">Play</button><input id="rSlider" type="range" min="0" max="0" value="0"><span id="rTurn"></span><pre id="rCmd"></pre>
+    <details><summary>Recent games</summary><select id="gFilter"><option value="">all strategies</option></select><table><tbody id="games"></tbody></table></details>
+  </section>
+</main>
+
+<div id="shipModal" class="modal"><div class="card">
+  <h2>Push to CodinGame</h2>
+  <div id="shipBody">preparing…</div>
+  <div class="row" style="justify-content:flex-end"><button id="shipCancel">Cancel</button><button id="shipGo" class="primary" disabled>Submit to CodinGame</button></div>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function get(u){ const r = await fetch(u); return r.json(); }
+async function post(u, data){ const r = await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data)}); return r.json(); }
+let S = null, R = null, defaults = {}, replayId = null, replay = null, playing = false;
+// short descriptions of the v3 strategy flags (unknown flags show their name only)
+const FLAG_INFO = {S_SPAWN:'spawn from triangles',S_ATTACK:'attack big stacks',S_DEFEND:'defend held corners',S_HUNT:'surround enemy stacks',
+  S_EXPAND:'idle units expand',S_CYCLE:'vacate used triangles',S_SEARCH:'engine search',S_OPP:'predict opponent',S_THIN:'hold via neighbours',
+  S_SPREAD:'one unit per house',S_SPAWN_FRONT:'spawn toward target',S_RUSH:'early centre rush',S_HOLD:'hold for points',S_ENDGAME:'endgame mode',
+  S_DOMINATE:'go for 80%',S_CONTEST:'race contested',S_STEAL:'prefer enemy tris',S_SNIPE:'attack + move in',S_GUARD_ATTACK:'attack threats',
+  S_SAFE:'avoid surround traps',S_BLOCK:'block recapture',S_PATH_ADD:'add paths (Gold)',S_PATH_CUT:'cut paths (Gold)'};
+
+// ---------------------------------------------------------------- state
+async function pollState(){
+  try{ S = await get('/api/state'); }catch(e){ return; }
+  $('sGames').textContent = S.games; $('sRated').textContent = `(${S.rated} rated)`; $('sGpm').textContent = S.gpm.toFixed(0);
+  const busy = S.workers.filter(w=>w.state==='playing').length; $('sBusy').textContent = busy+'/'+S.cfg.jobs; $('sQueue').textContent = S.queue;
+  $('bPause').textContent = S.cfg.paused ? 'Resume' : 'Pause';
+  for (const [id,k] of [['cJobs','jobs'],['cIters','iters'],['cLeague','league'],['cSpeed','speedup']]) if (document.activeElement !== $(id)) $(id).value = S.cfg[k];
+  $('cItersH').textContent = +S.cfg.iters ? 'fixed' : 'wall time';
+  $('cJobsH').textContent = `${busy} busy / ${S.cores}`;
+  $('kGames').textContent = S.games.toLocaleString();
+  $('kGamesS').textContent = `${S.gpm.toFixed(0)}/min${S.cfg.paused ? ' · paused' : ''}`;
+  $('hGames').title = `${S.rated.toLocaleString()} rated (current versions) · queue ${S.queue}`;
+  $('workers').innerHTML = S.workers.slice(0, Math.max(S.cfg.jobs,1)).map(w=> w.state==='playing'
+    ? `<div class="wk" data-g="${w.game}"><span class="p0">${esc(w.p[0])}</span><span class="mute">vs</span><span class="p1">${esc(w.p[1])}</span><span class="t">t${w.turn} · ${w.s[0]}–${w.s[1]}</span></div>`
+    : `<div class="wk mute small">${w.id}: ${w.state}</div>`).join('');
+  const L = S.ladder.raw;
+  if (L){
+    const live = L.in_progress, wr = S.ladder.bt ? Math.round(100*S.ladder.bw/S.ladder.bt) : null;
+    const sh = S.ships.find(x=>String(x.id)===String(L.submission_id)), nm = sh ? sh.name : null;
+    const rr = nm && R ? R.rows.find(x=>x.name===nm) : null;
+    $('kLad').textContent = nm || 'submission '+L.submission_id;
+    $('kLadS').innerHTML = `${esc(L.league)} <b>${L.league_rank}</b>/${L.league_total} ${live?`<span class="badge b-good">${L.percentage}%</span>`:'<span class="badge b-unsure">final</span>'}`;
+    $('hLad').title = `#${L.submission_id} · ${live?'ranking games '+L.percentage+'%':'ranking finished'} · battles won ${S.ladder.bw}, lost ${S.ladder.bt-S.ladder.bw}${wr!=null?` (${wr}%)`:''}\n` + (rr && rr.g ? `arena Elo ${Math.round(rr.elo)} ±${Math.round(2*rr.se)} (${rr.g} games)` : nm ? 'no arena rating yet' : 'not shipped from the arena') + ` · updated ${Math.round(S.now - S.ladder.fetched)}s ago`;
+    $('sLadder').innerHTML = `ladder <b>${L.league_rank}</b>/${L.league_total}${live?` · ${L.percentage}%`:''}`;
+  } else { $('kLad').textContent = '–'; $('kLadS').textContent = S.ladder.err || 'not fetched yet'; }
+  $('events').innerHTML = S.events.slice(-60).reverse().map(e=>`<div>${new Date(e[0]*1000).toLocaleTimeString()} ${esc(e[1])}</div>`).join('');
+  $('ships').innerHTML = S.ships.length ? 'Shipped: '+S.ships.slice().reverse().map(s=>`${new Date(s.t*1000).toLocaleString()} <b>${esc(s.name)}</b> → ${esc(s.id)}`).join(' · ') : 'Nothing shipped from the arena yet';
+  $('bEvo').textContent = S.cfg.evoOn ? 'Stop' : 'Start';
+  for (const [id,k] of [['ePop','evoPop'],['eMin','evoMin'],['eSig','evoSigma']]) if (document.activeElement !== $(id)) $(id).value = S.cfg[k];
+}
+document.querySelectorAll('#cJobs,#cIters,#cLeague,#cSpeed').forEach(el=>el.addEventListener('change',()=>{
+  const k = {cJobs:'jobs',cIters:'iters',cLeague:'league',cSpeed:'speedup'}[el.id];
+  if (k==='iters' && S && +el.value !== +S.cfg.iters && !confirm(`Set iterations to ${el.value}${+el.value?'':' (wall time)'}? Plugin bots without their own ITERS restart their ratings.`)){ el.value = S.cfg.iters; return; }
+  post('/api/config',{[k]:el.value}).then(pollState);
+}));
+$('bPause').onclick = ()=>post('/api/config',{paused: S && S.cfg.paused ? 0 : 1}).then(pollState);
+$('workers').onclick = e=>{ const d = e.target.closest('.wk'); if (d && +d.dataset.g>0) openReplay(+d.dataset.g); };
+
+// ---------------------------------------------------------------- ratings + judging
+function bar(r, lo, hi){
+  if (!r.g) return '';
+  const x = v => Math.max(0, Math.min(100, (v-lo)/(hi-lo)*100));
+  return `<span class="bar"><s style="left:${x(1500)}%"></s><i style="left:${x(r.elo-2*r.se)}%;width:${x(r.elo+2*r.se)-x(r.elo-2*r.se)}%"></i><b style="left:${x(r.elo)}%"></b></span>`;
+}
+async function pollRatings(){
+  try{ R = await get('/api/ratings'); }catch(e){ return; }
+  const showRet = $('fRetired').checked;
+  const rows = R.rows.slice().sort((a,b)=>(a.retired-b.retired)||((b.g?b.elo:0)-(a.g?a.elo:0)));
+  const rated = rows.filter(r=>r.g && !r.retired);
+  const best = rated.length ? rated.reduce((a,b)=>a.elo>b.elo?a:b) : null;
+  const lo = Math.min(1300, ...rated.map(r=>r.elo-2*r.se)), hi = Math.max(1700, ...rated.map(r=>r.elo+2*r.se));
+  const nRet = rows.filter(r=>r.retired).length;
+  $('fRetiredL').textContent = `show retired (${nRet})`;
+  const P = {}; for (const [a,b,w,l,d] of R.pairs){ const k = a+'|'+b; const x = P[k] ||= [0,0,0]; x[0]+=w; x[1]+=l; x[2]+=d; }
+  const h2h = (a,b)=>{ let n=0,s=0; const x=P[a+'|'+b], y=P[b+'|'+a];
+    if (x){ n+=x[0]+x[1]+x[2]; s+=x[0]+x[2]/2; } if (y){ n+=y[0]+y[1]+y[2]; s+=y[1]+y[2]/2; } return n ? {p:s/n, n} : null; };
+  const liveName = (()=>{ const L = S && S.ladder.raw; const sh = L && S.ships.find(x=>String(x.id)===String(L.submission_id)); return sh ? sh.name : null; })();
+  const gMax = Math.max(1, ...rows.filter(r=>!r.retired).map(r=>r.g));
+  let rank = 0;
+  $('strats').innerHTML = rows.filter(r=>showRet||!r.retired).map(r=>{
+    const tip = esc(`${r.source}${r.note?' · '+r.note:''}${r.err?' · '+r.err:''}`);
+    // params, short: B9_ / W_ / H_ prefixes dropped; one line, full list on hover
+    const pv = (r.params||'').split(' ').filter(Boolean).map(kv=>{ const [k,x]=kv.split('='); return `<span class="mute">${esc(k.replace(/^B9_/,'').replace(/^(W|H)_/,'').toLowerCase())}</span>${esc(x)}`; }).join(' ');
+    const isBest = best && r.name===best.name && !r.retired;
+    let vs = '';
+    if (r.g && best && !r.retired){
+      if (isBest){ const second = rated.filter(x=>x!==best).sort((a,b)=>b.elo-a.elo)[0];
+        const z = second ? (best.elo-second.elo)/Math.hypot(best.se,second.se) : 0;
+        vs = `<span class="vs vs-lead">#1</span> <span class="small mute">${second?`+${Math.round(best.elo-second.elo)} over #2 · z ${z.toFixed(1)}${z<2?' (not sure yet)':''}`:''}</span>`; }
+      else { const gap = best.elo-r.elo, z = gap/Math.hypot(best.se,r.se);
+        vs = `<span class="vs ${z<2?'vs-close':'vs-worse'}">${z<2?'close':'worse'}</span> <span class="small mute">−${Math.round(gap)} · z ${z.toFixed(1)}</span>`; }
+    }
+    const hh = best && !isBest && !r.retired ? h2h(r.name, best.name) : null;
+    const hhs = hh ? `<span class="${hh.p>.5?'pos':hh.p<.5?'neg':''}">${Math.round(100*hh.p)}%</span> <span class="small mute">${hh.n}</span>` : '';
+    const rk = r.retired || !r.g ? '' : ++rank;
+    return `<tr class="${r.retired?'retired':''}${isBest?' lead':''}">
+    <td class="num mute">${rk}</td>
+    <td title="${tip}"><b>${esc(r.name)}</b>${r.name===liveName?'<span class="live" title="live on CodinGame">LIVE</span>':''}${r.ok?'':' <span class="neg small">not built</span>'}${pv?`<div class="small pvs" title="${esc(r.params)}">${pv}</div>`:''}</td>
+    <td class="num" style="font-size:14px;font-weight:650">${r.g?Math.round(r.elo):''}</td><td>${r.g?bar(r,lo,hi)+` <span class="small mute">±${Math.round(2*r.se)}</span>`:''}</td>
+    <td>${vs}</td><td class="num">${hhs}</td>
+    <td class="num" style="text-align:left">${r.g}${r.inflight?`<span class="mute small">+${r.inflight}</span>`:''}<span class="gbar"><i style="width:${100*r.g/gMax}%"></i></span></td>
+    <td class="num small">${r.g?`${r.w}–${r.l}${r.d?` <span class="mute">(${r.d}d)</span>`:''}`:''}</td>
+    <td class="num">${r.g?(100*(r.w+r.d/2)/r.g).toFixed(0):''}</td>
+    <td style="white-space:nowrap"><button class="ico" data-a="copy" data-n="${esc(r.name)}" title="copy CodinGame-ready code">⧉</button><button class="primary" data-a="ship" data-n="${esc(r.name)}" style="padding:1px 7px">ship</button><button class="ico" data-a="${r.retired?'activate':'retire'}" data-n="${esc(r.name)}" title="${r.retired?'activate':'retire'}">${r.retired?'↺':'✕'}</button></td></tr>`; }).join('');
+  // summary tiles
+  if (best){
+    $('kBest').innerHTML = `${esc(best.name)} <span class="mute">${Math.round(best.elo)} ±${Math.round(2*best.se)}</span>`;
+    $('kBestS').textContent = '';
+    let top = null; const lg = S ? S.cfg.league : 0, key = 'arenaBestEver_L' + lg;  // per league: Elo restarts with each league's rules
+    try { top = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e) {}
+    if (S && best.g >= 30 && (!top || best.elo > top.elo)) { top = {key: best.name+'@'+best.ver, name: best.name, elo: best.elo, se: best.se, g: best.g, t: Date.now()}; try { localStorage.setItem(key, JSON.stringify(top)); } catch(e) {} }
+    $('hBest').title = `${best.g} games · ${(100*(best.w+best.d/2)/best.g).toFixed(0)}% wins` + (top ? `\nall-time (${lg >= 3 ? 'Gold rules' : 'league ' + lg}): ${top.name} ${Math.round(top.elo)} ±${Math.round(2*top.se)} (${new Date(top.t).toLocaleString()})` : '');
+  }
+  const names = R.rows.map(r=>r.name);
+  fillSelect($('gFilter'), [''].concat(names), $('gFilter').value, 'all strategies');
+  fillSelect($('eBase'), names.filter(n=>{const r=R.rows.find(x=>x.name===n);return r.ok&&!r.retired}), S?S.cfg.evoBase:'');
+  await loadDefaults();
+  renderFlags(); renderH2H(rated.slice(0,12)); renderPlannerWeights();
+}
+function fillSelect(sel, opts, cur, emptyLabel){
+  const html = opts.map(o=>`<option value="${esc(o)}">${esc(o||emptyLabel)}</option>`).join('');
+  if (sel.dataset.h !== html){ sel.innerHTML = html; sel.dataset.h = html; }
+  if (cur !== undefined && opts.includes(cur)) sel.value = cur;
+}
+$('fRetired').onchange = pollRatings;
+$('strats').onclick = async e=>{
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.a, n = b.dataset.n;
+  if (a==='focus') await post('/api/config',{focus: S.cfg.focus===n ? '' : n});
+  else if (a==='ship') return ship(n);
+  else if (a==='copy') return copyCode(n);
+  else { const r = await post('/api/strategy',{action:a,name:n}); if (r.error) alert(r.error); }
+  pollState(); pollRatings();
+};
+
+function toast(msg){ let t = $('toast'); if (!t){ t = document.createElement('div'); t.id = 'toast'; t.style.cssText = 'position:fixed;bottom:16px;right:16px;background:var(--acc);color:#fff;padding:6px 12px;border-radius:6px;z-index:20'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(()=>t.style.display='none', 2200); }
+async function copyCode(name){
+  const r = await fetch('/api/code?name='+encodeURIComponent(name)), txt = await r.text();
+  if (!r.ok){ toast('copy failed: '+txt.slice(0,80)); return; }
+  try { await navigator.clipboard.writeText(txt); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast(`copied ${name} (${txt.length} chars)`);
+}
+// parameter defaults per source (from the strategy catalog), to know every strategy's effective S_* flags
+async function loadDefaults(){
+  for (const r of R.rows){
+    if (!r.ok || defaults[r.source]) continue;
+    const p = await get('/api/params?name='+encodeURIComponent(r.name));
+    if (p.params) defaults[r.source] = Object.fromEntries(p.params.map(x=>[x.name,x.def]));
+  }
+  const srcs = [...new Set(R.rows.filter(r=>r.plugin && r.ok && Object.keys(defaults[r.source]||{}).some(k=>k.startsWith('S_'))).map(r=>r.name))];
+  fillSelect($('comboBase'), srcs, $('comboBase').value || (srcs.includes('v3') ? 'v3' : undefined));
+}
+function flagsOf(r){
+  const d = defaults[r.source] || {}, ov = Object.fromEntries((r.params||'').split(' ').filter(Boolean).map(kv=>kv.split('=')));
+  const f = {}; for (const k of Object.keys(d)) if (k.startsWith('S_')) f[k] = +(k in ov ? ov[k] : d[k]) ? 1 : 0;
+  return f;
+}
+function renderFlags(){
+  const rated = R.rows.filter(r=>r.g>0 && r.plugin && !r.retired);
+  const bySrc = {}; for (const r of rated) (bySrc[r.source] ||= []).push(r);
+  // show the source with the most rated strategies (v3 today)
+  const src = Object.keys(bySrc).sort((a,b)=>bySrc[b].length-bySrc[a].length)[0];
+  const combos = [];
+  if (!src){ $('flags').textContent = 'needs rated plugin strategies with different flags'; $('combos').textContent='–'; return; }
+  const rs = bySrc[src], flags0 = Object.keys(flagsOf(rs[0]));
+  // only flags that actually vary between active strategies; none: show each strategy's non-default params instead
+  const active = R.rows.filter(r=>!r.retired && r.ok);
+  const flags = flags0.filter(f=>{ const v = new Set(rs.map(r=>flagsOf(r)[f])); return v.size > 1; });
+  if (!flags.length){ renderParamDiff(active); return; }
+  $('flagTitle').textContent = 'What each flag is worth';
+  $('flagHelp').textContent = 'Elo with the flag on minus off (strategies weighted by games). Right = helps.';
+  const m = a => { const g = a.reduce((s,r)=>s+r.g,0); return g ? a.reduce((s,r)=>s+r.elo*r.g,0)/g : null; };
+  const rowsF = flags.map(f=>{
+    const on = rs.filter(r=>flagsOf(r)[f]), off = rs.filter(r=>!flagsOf(r)[f]);
+    const mo = m(on), mf = m(off), seN = Math.sqrt(1/Math.max(1,on.reduce((s,r)=>s+r.g,0)) + 1/Math.max(1,off.reduce((s,r)=>s+r.g,0)));
+    return {f, d: mo!=null&&mf!=null ? mo-mf : null, non:on.length, noff:off.length, gOff: off.reduce((s,r)=>s+r.g,0)};
+  }).sort((a,b)=>(b.d??-1e9)-(a.d??-1e9));
+  const tested = rowsF.filter(x=>x.d!=null), maxAbs = Math.max(50, ...tested.map(x=>Math.abs(x.d)));
+  const helps = tested.filter(x=>x.d>25).length, hurts = tested.filter(x=>x.d<-25).length;
+  $('kFlags').innerHTML = `<span class="pos">${helps}</span> <span class="mute" style="font-size:13px">help</span> · <span class="neg">${hurts}</span> <span class="mute" style="font-size:13px">hurt</span>`;
+  $('kFlagsS').textContent = `${tested.length}/${flags.length} flags tested · |effect| > 25 Elo counts`;
+  $('flagSrc').textContent = '· '+src;
+  $('flags').innerHTML = `<table><tbody>`+rowsF.map(x=>{
+    let barH = '<span class="mute small">untested</span>';
+    if (x.d!=null){ const w = Math.min(50, Math.abs(x.d)/maxAbs*50);
+      barH = `<span class="div"><i style="${x.d>=0?`left:50%;width:${w}%;background:var(--good)`:`left:${50-w}%;width:${w}%;background:var(--bad)`}"></i></span> <span class="${x.d>0?'pos':x.d<0?'neg':''}" style="display:inline-block;width:38px;text-align:right">${x.d>0?'+':''}${Math.round(x.d)}</span>`; }
+    return `<tr title="${x.non} strategies on / ${x.noff} off (${x.gOff} games with it off)"><td><b>${x.f.slice(2)}</b> <span class="small mute">${esc(FLAG_INFO[x.f]||'')}</span></td><td style="text-align:right">${barH}</td></tr>`;
+  }).join('')+'</tbody></table>';
+  for (const r of rs) combos.push({r, key: flags.map(f=>flagsOf(r)[f]?'':f.slice(2)).filter(Boolean)});
+  combos.sort((a,b)=>b.r.elo-a.r.elo);
+  $('combos').innerHTML = `<table><thead><tr><th>strategy</th><th>flags off</th><th class="num">Elo</th><th class="num">±2σ</th><th class="num">games</th></tr></thead><tbody>`+
+    combos.map(c=>`<tr><td>${esc(c.r.name)}</td><td class="small">${c.key.length?esc(c.key.join(' ')):'<span class="mute">all on</span>'}</td><td class="num">${Math.round(c.r.elo)}</td><td class="num mute">${Math.round(2*c.r.se)}</td><td class="num">${c.r.g}</td></tr>`).join('')+'</tbody></table>';
+}
+function renderParamDiff(active){
+  $('flagTitle').textContent = 'Strategy params (vs source defaults)';
+  $('flagHelp').textContent = 'No active strategies differ in S_* flags; this shows what each active strategy changes. Sorted by Elo.';
+  const rows = active.slice().sort((a,b)=>(b.g?b.elo:0)-(a.g?a.elo:0));
+  const keys = new Set(); rows.forEach(r=>(r.params||'').split(' ').filter(Boolean).forEach(kv=>keys.add(kv.split('=')[0])));
+  $('kFlags').innerHTML = `${keys.size} <span class="mute" style="font-size:13px">params varied</span>`;
+  $('kFlagsS').textContent = `${rows.length} active strategies · no S_* flag variation`;
+  $('flags').innerHTML = '<table><tbody>' + rows.map(r=>`<tr><td><b>${esc(r.name)}</b> <span class="small mute">${r.g?Math.round(r.elo):'–'}</span></td><td class="small">${(r.params||'').split(' ').filter(Boolean).map(kv=>{ const [k,v]=kv.split('='); return `<span class="mute">${esc(k)}</span>=${esc(v)}`; }).join(' ') || '<span class="mute">defaults · '+esc(r.source)+'</span>'}</td></tr>`).join('') + '</tbody></table>';
+  $('combos').textContent = 'no S_* flag variation among active strategies';
+}
+function renderH2H(top){
+  if (top.length < 2){ $('h2h').textContent = '–'; return; }
+  const P = {}; for (const [a,b,w,l,d] of R.pairs) P[a+'|'+b] = [w,l,d];
+  let h = '<table><thead><tr><th></th>'+top.map((r,i)=>`<th class="cell" title="${esc(r.name)}">${i+1}</th>`).join('')+'</tr></thead><tbody>';
+  top.forEach((a,i)=>{ h += `<tr><td>${i+1} ${esc(a.name)}</td>`+top.map(b=>{
+    if (a===b) return '<td class="cell mute">·</td>';
+    const x = P[a.name+'|'+b.name]; if (!x) return '<td class="cell mute">–</td>';
+    const n = x[0]+x[1]+x[2], p = (x[0]+x[2]/2)/n;
+    return `<td class="cell" style="background:${p>=.5?`rgba(63,191,127,${(p-.5)*1.2})`:`rgba(229,83,75,${(.5-p)*1.2})`}" title="${n} games">${Math.round(100*p)}</td>`;
+  }).join('')+'</tr>'; });
+  $('h2h').innerHTML = h+'</tbody></table>';
+}
+function renderPlannerWeights(){
+  const source='bots/frontier_planner.cpp';
+  const all=R.rows.filter(r=>r.source===source&&!r.retired);
+  const keys=Object.keys(defaults[source]||{}).filter(k=>k.startsWith('W_')).sort();
+  if(!all.length||!keys.length){$('plannerSummary').textContent='No live frontier planner population yet.';$('plannerEffects').textContent='';$('plannerWeights').textContent='';return;}
+  const ov=r=>Object.fromEntries((r.params||'').split(/\s+/).filter(Boolean).map(x=>x.split('=')));
+  const val=(r,k)=>{const p=ov(r);return Number(k in p?p[k]:defaults[source][k]);};
+  const h2h=(name,opp)=>{let n=0,s=0;for(const [a,b,w,l,d] of R.pairs){if(a===name&&b===opp){n+=w+l+d;s+=w+d/2;}else if(b===name&&a===opp){n+=w+l+d;s+=l+d/2;}}return n?`${Math.round(100*s/n)}% · ${n}`:'–';};
+  const tested=all.filter(r=>r.g>=30), ranked=all.slice().sort((a,b)=>(b.elo-(b.g?b.se:1000))-(a.elo-(a.g?a.se:1000)));
+  const leader=ranked.find(r=>r.g>0);
+  $('plannerSummary').innerHTML=`${all.length} active candidates · ${tested.length} with ≥30 games · ${leader?`leader <b>${esc(leader.name)}</b> ${Math.round(leader.elo)} ±${Math.round(2*leader.se)} Elo`: 'waiting for first games'} · head-to-head columns show win% and game count`;
+  const corr=k=>{if(tested.length<5)return null;const xs=tested.map(r=>val(r,k)),ys=tested.map(r=>r.elo),mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;let a=0,b=0,c=0;for(let i=0;i<xs.length;i++){a+=(xs[i]-mx)*(ys[i]-my);b+=(xs[i]-mx)**2;c+=(ys[i]-my)**2;}return b&&c?a/Math.sqrt(b*c):0;};
+  const effects=keys.map(k=>({k,r:corr(k)})).sort((a,b)=>Math.abs(b.r||0)-Math.abs(a.r||0));
+  $('plannerEffects').innerHTML=`<span class="mute">Weight association with Elo (≥30 games; exploratory, not isolated causal effects): </span>`+effects.map(x=>`<span style="display:inline-block;margin:2px 8px 2px 0"><b>${esc(x.k)}</b> <span class="${x.r>0.08?'pos':x.r<-.08?'neg':'mute'}">${x.r==null?'collecting':(x.r>0?'+':'')+x.r.toFixed(2)}</span></span>`).join('');
+  let head='<table><thead><tr><th>#</th><th>candidate</th><th class="num">Elo ±2σ</th><th class="num">games</th><th class="num">win%</th><th class="num">vs best v4r</th><th class="num">vs ref</th>'+keys.map(k=>`<th class="num">${esc(k)}</th>`).join('')+'</tr></thead><tbody>';
+  head+=ranked.map((r,i)=>`<tr><td class="mute">${i+1}</td><td title="${esc(r.note||'')}" ><b>${esc(r.name)}</b></td><td class="num">${r.g?`${Math.round(r.elo)} ±${Math.round(2*r.se)}`:'–'}</td><td class="num">${r.g}${r.inflight?` <span class="mute">+${r.inflight}</span>`:''}</td><td class="num">${r.g?`${Math.round(100*(r.w+r.d/2)/r.g)}%`:'–'}</td><td class="num">${h2h(r.name,'v4r-blocked8-mixtop')}</td><td class="num">${h2h(r.name,'ref-ladder')}</td>${keys.map(k=>`<td class="num">${val(r,k).toFixed(2)}</td>`).join('')}</tr>`).join('');
+  $('plannerWeights').innerHTML=head+'</tbody></table>';
+}
+async function addMany(list){
+  const src = R.rows.find(x=>x.name===$('comboBase').value).source, base = R.rows.find(x=>x.name===$('comboBase').value);
+  for (const [name, params, note] of list){
+    const merged = [base.params, params].filter(Boolean).join(' ');
+    const r = await post('/api/strategy',{action:'add',name,source:src,params:merged,note}); if (r.error && !/exists/.test(r.error)) { alert(r.error); break; } }
+  pollRatings();
+}
+function baseFlags(){ const b = R.rows.find(x=>x.name===$('comboBase').value); return b ? Object.keys(flagsOf(b)).filter(f=>flagsOf(b)[f]) : []; }
+$('bAbl').onclick = ()=>{ const b=$('comboBase').value; addMany(baseFlags().map(f=>[`${b}-no${f.slice(2)}`, `${f}=0`, `ablation: ${f} off`])); };
+$('bPairs').onclick = ()=>{ const b=$('comboBase').value, F=baseFlags(), L=[]; for (let i=0;i<F.length;i++) for (let j=i+1;j<F.length;j++) L.push([`${b}-no${F[i].slice(2)}-${F[j].slice(2)}`, `${F[i]}=0 ${F[j]}=0`, `pair off`]); if (confirm(`Add ${L.length} strategies?`)) addMany(L); };
+$('bRand').onclick = ()=>{ const b=$('comboBase').value, F=baseFlags(), L=[]; for (let k=0;k<8;k++){ const off=F.filter(()=>Math.random()<.3); if(!off.length) continue; L.push([`${b}-c${off.map(f=>f.slice(2,4)).join('')}${Math.floor(Math.random()*1000)}`, off.map(f=>f+'=0').join(' '), 'random combo: '+off.join(' ')+' off']); } addMany(L); };
+
+// ---------------------------------------------------------------- games + replay
+async function pollGames(){
+  if (!document.querySelector('details:has(#games)')?.open && replay) return;  // only while the list is open (or nothing picked yet)
+  const g = await get('/api/games?limit=60&name='+encodeURIComponent($('gFilter').value));
+  $('games').innerHTML = g.games.map(x=>`<tr class="${x.replay?'click':''} ${x.id===replayId?'hl':''}" data-g="${x.id}"><td>${x.id}</td><td class="p0">${esc(x.p[0])}</td><td class="p1">${esc(x.p[1])}</td>
+    <td class="num"><span class="${x.s[0]>x.s[1]?'pos':''}">${x.s[0]}</span>–<span class="${x.s[1]>x.s[0]?'pos':''}">${x.s[1]}</span></td><td class="num">${x.turns}</td><td class="small mute">${esc(x.why[0]||x.why[1])}${x.rated?'':' · unrated'}</td></tr>`).join('');
+  if (!replay){ const first = g.games.find(x=>x.replay); if (first) openReplay(first.id, true); }
+}
+$('gFilter').onchange = pollGames;
+$('games').onclick = e=>{ const tr = e.target.closest('tr'); if (tr) openReplay(+tr.dataset.g); };
+async function openReplay(id, quiet){
+  const r = await get('/api/game?id='+id); if (r.error){ if (!quiet) alert(r.error); return; }
+  replayId = id; replay = r; $('rTitle').innerHTML = `#${id} · <span class="p0">${esc(r.p[0])}</span> vs <span class="p1">${esc(r.p[1])}</span>`;
+  $('rSlider').max = r.frames.length-1; $('rSlider').value = r.done ? 0 : r.frames.length-1; draw();
+  if (!quiet) document.querySelector('#cv').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function refreshLiveReplay(){
+  if (!replay || replay.done) return;
+  const r = await get(`/api/game?id=${replayId}&from=${replay.frames.length}`); if (r.error) return;
+  const atEnd = +$('rSlider').value >= replay.frames.length-1;
+  replay.frames.push(...r.frames); replay.done = r.done; replay.s = r.s; replay.why = r.why; replay.edges = r.edges; replay.tris = r.tris;
+  $('rSlider').max = replay.frames.length-1; if (atEnd) $('rSlider').value = replay.frames.length-1; draw();
+}
+function draw(){
+  if (!replay) return;
+  const cv = $('cv'), c = cv.getContext('2d'), f = replay.frames[+$('rSlider').value]; if (!f) return;
+  const css = getComputedStyle(document.documentElement), C0 = css.getPropertyValue('--p0').trim(), C1 = css.getPropertyValue('--p1').trim();
+  c.clearRect(0,0,cv.width,cv.height);
+  const X = replay.x, Y = replay.y, E = replay.edges[f.ev], T = replay.tris[f.tv];
+  for (let i=0;i<T.length/3;i++){ const o = f.o[i]; c.beginPath(); c.moveTo(X[T[3*i]],Y[T[3*i]]); c.lineTo(X[T[3*i+1]],Y[T[3*i+1]]); c.lineTo(X[T[3*i+2]],Y[T[3*i+2]]); c.closePath();
+    c.fillStyle = o===0 ? C0+'55' : o===1 ? C1+'55' : '#ffffff08'; c.fill(); }
+  c.strokeStyle = '#3a4152'; c.lineWidth = 3;
+  for (let i=0;i<E.length/2;i++){ c.beginPath(); c.moveTo(X[E[2*i]],Y[E[2*i]]); c.lineTo(X[E[2*i+1]],Y[E[2*i+1]]); c.stroke(); }
+  c.font = 'bold 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (let v=0; v<replay.n; v++){
+    const a = f.u[0][v], b = f.u[1][v];
+    c.beginPath(); c.arc(X[v],Y[v],24,0,7); c.fillStyle = a>b ? C0 : b>a ? C1 : '#2a2f3b'; c.fill();
+    c.fillStyle = '#fff'; c.fillText(a||b ? (a&&b ? a+'/'+b : (a||b)) : '', X[v], Y[v]);
+    c.fillStyle = '#556'; c.font = '18px sans-serif'; c.fillText(v, X[v]+30, Y[v]-26); c.font = 'bold 30px sans-serif';
+  }
+  c.font = 'bold 40px sans-serif'; c.textAlign = 'left'; c.fillStyle = C0; c.fillText(`${replay.p[0]}  ${f.s[0]}`, 20, 40);
+  c.textAlign = 'right'; c.fillStyle = C1; c.fillText(`${f.s[1]}  ${replay.p[1]}`, 1900, 40);
+  $('rTurn').textContent = `turn ${f.t}${replay.done && +$('rSlider').value===replay.frames.length-1 ? ' · end: '+(replay.why[0]||replay.why[1]||'200 turns')+` (${replay.s[0]}–${replay.s[1]})` : ''}`;
+  $('rCmd').innerHTML = `<span class="p0">${esc(f.c[0])}</span>\n<span class="p1">${esc(f.c[1])}</span>${f.e[0]||f.e[1]?'\n'+esc(f.e[0]+' '+f.e[1]):''}`;
+}
+$('rSlider').oninput = draw;
+$('rPlay').onclick = ()=>{ playing = !playing; $('rPlay').textContent = playing ? 'Pause' : 'Play'; };
+setInterval(()=>{ if (!playing || !replay) return; const s = $('rSlider'); if (+s.value < +s.max){ s.value = +s.value+1; draw(); } else if (replay.done){ playing=false; $('rPlay').textContent='Play'; } }, 120);
+
+// ---------------------------------------------------------------- add strategy + evolution
+async function loadSources(){ const s = await get('/api/sources'); fillSelect($('aSrc'), s.files, $('aSrc').value); showParams(); }
+async function showParams(){
+  const r = R && R.rows.find(x=>x.source===$('aSrc').value && x.ok);
+  if (!r){ $('aParamList').textContent = ''; return; }
+  const p = await get('/api/params?name='+encodeURIComponent(r.name));
+  $('aParamList').textContent = (p.params||[]).map(x=>x.name+'='+x.def).join('  ');
+}
+$('aSrc').onchange = showParams;
+$('bAdd').onclick = async ()=>{ const r = await post('/api/strategy',{action:'add',name:$('aName').value,source:$('aSrc').value,params:$('aParams').value,note:$('aNote').value}); if (r.error) alert(r.error); else { $('aName').value=''; pollRatings(); } };
+$('bEvo').onclick = ()=>post('/api/config',{evoOn: S.cfg.evoOn?0:1, evoBase:$('eBase').value, evoPop:$('ePop').value, evoMin:$('eMin').value, evoSigma:$('eSig').value}).then(pollState);
+
+// ---------------------------------------------------------------- ship
+let shipToken = null;
+async function ship(name){
+  shipToken = null; $('shipGo').disabled = true; $('shipModal').classList.add('on');
+  $('shipBody').innerHTML = `Building <b>${esc(name)}</b> as one file (O3 pragma, parameters baked in, debug compiled out) and playing a smoke game…`;
+  const r = await post('/api/ship/prepare',{name});
+  if (r.error){ $('shipBody').innerHTML = `<pre class="neg">${esc(r.error)}</pre>`; return; }
+  const sm = r.smoke;
+  $('shipBody').innerHTML = `<table>
+    <tr><td>strategy</td><td><b>${esc(r.name)}</b> <span class="mute">${esc(r.source)} ${esc(r.params)}</span></td></tr>
+    <tr><td>arena rating</td><td>${r.games?Math.round(r.elo)+' ±'+Math.round(2*r.se)+' over '+r.games+' games':'no rated games'}</td></tr>
+    <tr><td>file</td><td>${r.bytes} bytes, ${r.lines} lines (limit ${r.limit}) · league ${r.league}</td></tr>
+    <tr><td>smoke game</td><td class="${sm.crashed?'neg':''}">${sm.crashed?'CRASHED: '+esc(sm.why):'ok'} · ${sm.s[0]}–${sm.s[1]} in ${sm.turns} turns · max ${sm.maxMs!=null?sm.maxMs.toFixed(1):'?'} ms/turn</td></tr>
+    <tr><td>replaces</td><td>submission ${esc(r.current.submission)} (rank ${esc(r.current.rank)}/${esc(r.current.total)}); ranking restarts</td></tr></table>`;
+  if (!sm.crashed && r.token){ shipToken = r.token; $('shipGo').disabled = false; }
+}
+$('shipCancel').onclick = ()=>{ $('shipModal').classList.remove('on'); shipToken = null; };
+$('shipGo').onclick = async ()=>{
+  if (!shipToken) return; $('shipGo').disabled = true;
+  const t0 = Date.now(), tick = setInterval(()=>{ $('shipStatus') && ($('shipStatus').textContent = `submitting… ${Math.round((Date.now()-t0)/1000)} s (CodinGame can be slow)`); }, 500);
+  $('shipBody').innerHTML += '<div id="shipStatus">submitting…</div>';
+  const r = await post('/api/ship/confirm',{token:shipToken}); shipToken = null; clearInterval(tick);
+  $('shipBody').innerHTML = r.error ? `<pre class="neg">${esc(r.error)}</pre>` : `<div class="pos">Submitted as ${esc(r.submission_id)} · saved ${esc(r.file)} · it now plays its ranking battles on the ladder</div>`;
+  pollState();
+};
+
+// ---------------------------------------------------------------- CodinGame league rank over time (inline SVG)
+async function pollProgress(){
+  let cg; try { cg = await get('/api/cg_history'); } catch(e) { return; }
+  const cgr = cg.rows.filter(r=>r[5]!=null);
+  if (!cgr.length){ $('progress').textContent = 'no CodinGame history yet'; return; }
+  const W = 1000, H = 110, L = 40, Rm = 10, T = 8, B = 18;
+  const t0 = cgr[0][0], t1 = Math.max(cgr[cgr.length-1][0], t0 + 600);
+  const X = t => L + (t - t0)/(t1 - t0)*(W - L - Rm);
+  const r0 = Math.min(...cgr.map(r=>r[5])), r1 = Math.max(...cgr.map(r=>r[5]), r0 + 10);
+  const Y = v => T + (v - r0)/(r1 - r0)*(H - T - B);
+  let g = `<text x="${L-4}" y="${Y(r0)+3}" text-anchor="end" fill="var(--mute)" font-size="10">${r0}</text><text x="${L-4}" y="${Y(r1)+3}" text-anchor="end" fill="var(--mute)" font-size="10">${r1}</text>`;
+  for (let k = 0; k <= 4; k++){ const t = t0 + (t1-t0)*k/4; g += `<text x="${X(t)}" y="${H-4}" text-anchor="middle" fill="var(--mute)" font-size="10">${new Date(t*1000).toLocaleString([], {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</text>`; }
+  let pd = '', prev = null;
+  cgr.forEach((r,i)=>{ pd += (i && r[1]===prev ? 'L' : 'M') + `${X(r[0])},${Y(r[5])}`;
+    if (r[1] !== prev) g += `<line x1="${X(r[0])}" x2="${X(r[0])}" y1="${T}" y2="${H-B}" stroke="var(--warn)" stroke-dasharray="3 3"/><text x="${X(r[0])+3}" y="${T+9}" fill="var(--warn)" font-size="9">#${esc(r[1])}</text>`;
+    prev = r[1]; });
+  g += `<path d="${pd}" fill="none" stroke="var(--p0)" stroke-width="1.8"/>`;
+  for (const r of cgr) g += `<circle cx="${X(r[0])}" cy="${Y(r[5])}" r="2" fill="var(--p0)"><title>#${esc(r[1])} · ${new Date(r[0]*1000).toLocaleString()} · rank ${r[5]}/${r[6]} · score ${r[2]} · ranking ${r[7]}%</title></circle>`;
+  $('progress').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${g}</svg><div class="small mute">league rank, lower is better · orange: new submission</div>`;
+}
+
+// collapsed sections remember open/closed
+document.querySelectorAll('details[data-k]').forEach(d=>{
+  try { if (localStorage.getItem('arenaOpen_'+d.dataset.k) === '1') d.open = true; } catch(e) {}
+  d.addEventListener('toggle', ()=>{ try { localStorage.setItem('arenaOpen_'+d.dataset.k, d.open ? '1' : '0'); } catch(e) {} });
+});
+
+// ---------------------------------------------------------------- loops
+(async()=>{ await pollState(); await pollRatings(); await loadSources(); pollGames(); })();
+pollProgress(); setInterval(pollProgress, 60000);
+setInterval(pollState, 1000); setInterval(pollRatings, 4000); setInterval(pollGames, 5000); setInterval(refreshLiveReplay, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Strategies the arena loads at start: name | source | params (NAME=value ...) | note
+# Strategies added in the dashboard are kept in arena/data/strategies.tsv.
+v3 | bots/v3.cpp | | generation 3, all strategy modules on
+v3-noSEARCH | bots/v3.cpp | S_SEARCH=0 | base plan only, no engine search
+v3-noSPAWN | bots/v3.cpp | S_SPAWN=0 | ablation
+v3-noATTACK | bots/v3.cpp | S_ATTACK=0 | ablation
+v3-noDEFEND | bots/v3.cpp | S_DEFEND=0 | ablation
+v3-noHUNT | bots/v3.cpp | S_HUNT=0 | ablation
+v3-noEXPAND | bots/v3.cpp | S_EXPAND=0 | ablation
+v3-noCYCLE | bots/v3.cpp | S_CYCLE=0 | ablation
+v3-oppIdle | bots/v3.cpp | S_OPP=0 | search assumes the opponent stands still
+ref-ladder | submitted_41628885_bot_v2_bossplan_refine_macros.cpp | | yardstick: current ladder bot (Silver ~265), separate process, wall-time budget
+frontier | bots/frontier.cpp | | independent persistent triangle-campaign policy
+rnd | bots/rnd.cpp | | random bot, floor
+frontier-spread | bots/frontier.cpp | S_SPREAD=1 | expansion by graph reach
+frontier-denial | bots/frontier.cpp | S_DENIAL=1 | hostile triangle denial
+frontier-raid | bots/frontier.cpp | S_RAID=1 | attack enemy income and owned corners
+frontier-fortify | bots/frontier.cpp | S_FORTIFY=1 | consolidate around supported territory
+frontier-fork | bots/frontier.cpp | S_FORK=1 | prioritize high-connectivity triangle forks
+frontier-hybrid | bots/frontier.cpp | S_HYBRID=1 S_SPREAD=1 S_DENIAL=1 S_FORK=1 | combined expansion, denial, and tactical priorities
