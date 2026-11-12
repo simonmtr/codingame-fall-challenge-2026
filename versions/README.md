@@ -10,7 +10,6 @@ Ladder ranks: [`../docs/RESULTS.md`](../docs/RESULTS.md); features per file: [`.
 | `bot.cpp` | v1: greedy triangle capturer. |
 | `bot2.cpp` | v2: hill climbing over one-turn action sets, scored with the engine (`build_bot2.sh` builds it). |
 | `bot3.cpp` | Bronze boss logic ported to C++, tuned attacks, SAFE re-routing; base of every later bot. |
-| `bot3_backup_safe.cpp` | Byte-identical copy of `candidate_safe.cpp`. |
 | `candidate_safe.cpp` | bot3 + SAFE as submitted (41627136). |
 | `submissions_v1_attack.cpp` | bot3 with up to 3 attacks per turn, as submitted (41626970). |
 | `bot4.cpp` | bot3 plan + one-turn engine search. |
@@ -40,7 +39,7 @@ Ladder ranks: [`../docs/RESULTS.md`](../docs/RESULTS.md); features per file: [`.
 | `submitted_41637151_ref-ladder.cpp` | The same bot resubmitted from the arena (only the parameter header differs). |
 | `submitted_41637473_v4r.cpp` | v4r: growth loop + v3 search. |
 | `submitted_41637745_v4r-blocked8.cpp` | v4r with the cycle-aware evaluation (`B9_W_BLOCKED=8`). |
-| `submitted_41637835_v4r-blocked8.cpp` | Same parameters, with a 28 ms search budget (`B9_BUDGET_MS`); `bots/frozen/live-41637835.cpp` is an identical copy. |
+| `submitted_41637835_v4r-blocked8.cpp` | Same parameters, with a 28 ms search budget (`B9_BUDGET_MS`) (`bots/frozen/live-41637835.cpp`, an identical copy, was removed). |
 | `submitted_41637836_v4r-blocked8-mixtop.cpp` | + opponent model mix (`B9_OPP_MIX=5`), Silver 265/651. |
 | `submitted_41638141_v4r-blocked8-mixtop.cpp` | The same strategy after the speed work; scored 0.0 on the ladder (cause not recorded). |
 | `submitted_41644949_v6-stack1.cpp` | v6 (Gold) with a stacking bonus, Gold 202/407. |

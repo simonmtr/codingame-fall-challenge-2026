@@ -93,10 +93,11 @@ rollouts of a policy for the next turn) beat it. Details in [`docs/study-notes.m
 - **Fair time budgets.** CodinGame is about 7× slower than my laptop, so the arena divides every search budget by 7
   (`SPEEDUP=7`) and, since both bots of a game share a worker thread, measures the per-thread CPU clock
   (`CLOCK_THREAD_CPUTIME_ID`) rather than wall time. With 10 games in parallel this ran at about **300 games per
-  minute**. The batch engine (`batch/`) is faster still: it gives each bot a fixed number of evaluations instead of a
-  time budget, so it can use every core and each game is reproducible from its seed.
-  TODO: measure and state the batch engine's games per minute (the "up to 1,000 games a minute" figure is not
-  recorded anywhere in the repo).
+  minute**.
+- **Fast screening.** The arena and the batch engine (`batch/`) can instead give each bot a fixed number of search
+  evaluations per turn: games become reproducible from their seed and much faster. In that mode the arena's results
+  log (91 minutes) peaks at about **1,250 games in one minute** between the real bots, at up to 10 games in parallel;
+  the median minute was about 490 games.
 - **Ratings.** Every 2 seconds the arena refits a **Bradley–Terry model** to all games of the current source versions
   (minorisation–maximisation, 200 iterations, a prior of one virtual draw against an average player so new versions
   don't start at ±∞), and reports each strength on the Elo scale (1500 + 400·log10 r) with a standard error from the
@@ -179,4 +180,4 @@ records (speed, cost, how much steering each needed).
 - Cause of the 0.0 score of submission 41638141; submission 41640576 appears in the ladder log but not in
   `docs/RESULTS.md` (which bot was it?).
 - "Two evenings": the commits span 2026-11-03 to 2026-11-05.
-- Batch engine throughput (above) and the Claude vs Codex notes.
+- The Claude vs Codex notes.
