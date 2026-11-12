@@ -1,0 +1,12 @@
+jobs=6
+speedup=7
+league=3
+iters=0
+paused=1
+focus=
+evoOn=0
+evoBase=frontier_planner
+evoPop=100
+evoMin=80
+evoSigma=0.5
+evoRate=0.4

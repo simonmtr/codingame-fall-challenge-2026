@@ -1,0 +1,249 @@
+# name	source	params	note	retired	origin	created
+v3	bots/v3.cpp		generation 3, all strategy modules on	1	file	1793818827
+v3-noSEARCH	bots/v3.cpp	S_SEARCH=0	base plan only, no engine search	1	file	1793818827
+v3-noSPAWN	bots/v3.cpp	S_SPAWN=0	ablation	1	file	1793818827
+v3-noATTACK	bots/v3.cpp	S_ATTACK=0	ablation	1	file	1793818827
+v3-noDEFEND	bots/v3.cpp	S_DEFEND=0	ablation	1	file	1793818827
+v3-noHUNT	bots/v3.cpp	S_HUNT=0	ablation	1	file	1793818827
+v3-noEXPAND	bots/v3.cpp	S_EXPAND=0	ablation	1	file	1793818827
+v3-noCYCLE	bots/v3.cpp	S_CYCLE=0	ablation	1	file	1793818827
+v3-oppIdle	bots/v3.cpp	S_OPP=0	search assumes the opponent stands still	1	file	1793818827
+ref-ladder	versions/submitted_41628885_bot_v2_bossplan_refine_macros.cpp		yardstick: current ladder bot (Silver ~265), separate process, wall-time budget	1	file	1793818827
+rnd	bots/rnd.cpp		random bot, floor	1	file	1793818827
+v3-core	bots/v3.cpp	PATH_CUT=0	all 15 new strategies off	1	ui	1793820647
+v3-noTHIN	bots/v3.cpp	S_THIN=0	ablation: S_THIN off	1	ui	1793820683
+v3-noSPREAD	bots/v3.cpp	S_SPREAD=0	ablation: S_SPREAD off	1	ui	1793820683
+v3-noSPAWN_FRONT	bots/v3.cpp	S_SPAWN_FRONT=0	ablation: S_SPAWN_FRONT off	1	ui	1793820683
+v3-noRUSH	bots/v3.cpp	S_RUSH=0	ablation: S_RUSH off	1	ui	1793820683
+v3-noHOLD	bots/v3.cpp	S_HOLD=0	ablation: S_HOLD off	1	ui	1793820683
+v3-noENDGAME	bots/v3.cpp	S_ENDGAME=0	ablation: S_ENDGAME off	1	ui	1793820683
+v3-noDOMINATE	bots/v3.cpp	S_DOMINATE=0	ablation: S_DOMINATE off	1	ui	1793820683
+v3-noCONTEST	bots/v3.cpp	S_CONTEST=0	ablation: S_CONTEST off	1	ui	1793820683
+v3-noSTEAL	bots/v3.cpp	S_STEAL=0	ablation: S_STEAL off	1	ui	1793820683
+v3-noSNIPE	bots/v3.cpp	S_SNIPE=0	ablation: S_SNIPE off	1	ui	1793820683
+v3-noGUARD_ATTACK	bots/v3.cpp	S_GUARD_ATTACK=0	ablation: S_GUARD_ATTACK off	1	ui	1793820683
+v3-noSAFE	bots/v3.cpp	S_SAFE=0	ablation: S_SAFE off	1	ui	1793820683
+v3-noBLOCK	bots/v3.cpp	S_BLOCK=0	ablation: S_BLOCK off	1	ui	1793820683
+v3-noPATH_ADD	bots/v3.cpp	S_PATH_ADD=0	ablation: S_PATH_ADD off	1	ui	1793820683
+v3-noPATH_CUT	bots/v3.cpp	S_PATH_CUT=0	ablation: S_PATH_CUT off	1	ui	1793820683
+v3-base	bots/v3.cpp	S_BLOCK=0 S_CONTEST=0 S_DOMINATE=0 S_ENDGAME=0 S_GUARD_ATTACK=0 S_HOLD=0 S_PATH_ADD=0 S_PATH_CUT=0 S_RUSH=0 S_SAFE=0 S_SNIPE=0 S_SPAWN_FRONT=0 S_SPREAD=0 S_STEAL=0 S_THIN=0	all 15 new strategies off	1	ui	1793820709
+v3-cDOSNPAPA357	bots/v3.cpp	S_DOMINATE=0 S_PATH_ADD=0 S_PATH_CUT=0 S_SNIPE=0	random combo: S_DOMINATE S_SNIPE S_PATH_ADD S_PATH_CUT off	1	ui	1793820989
+v3-cATOPTHPAPA307	bots/v3.cpp	S_ATTACK=0 S_OPP=0 S_PATH_ADD=0 S_PATH_CUT=0 S_THIN=0	random combo: S_ATTACK S_OPP S_THIN S_PATH_ADD S_PATH_CUT off	1	ui	1793820989
+v3-cHUSETHRUCOSABL196	bots/v3.cpp	S_BLOCK=0 S_CONTEST=0 S_HUNT=0 S_RUSH=0 S_SAFE=0 S_SEARCH=0 S_THIN=0	random combo: S_HUNT S_SEARCH S_THIN S_RUSH S_CONTEST S_SAFE S_BLOCK off	1	ui	1793820989
+v3-cSEOPHOSTSN331	bots/v3.cpp	S_HOLD=0 S_OPP=0 S_SEARCH=0 S_SNIPE=0 S_STEAL=0	random combo: S_SEARCH S_OPP S_HOLD S_STEAL S_SNIPE off	1	ui	1793820989
+v3-cDEEXSPCOGU96	bots/v3.cpp	S_CONTEST=0 S_DEFEND=0 S_EXPAND=0 S_GUARD_ATTACK=0 S_SPREAD=0	random combo: S_DEFEND S_EXPAND S_SPREAD S_CONTEST S_GUARD_ATTACK off	1	ui	1793820989
+v3-cATHUEXSPRUHOSTPA121	bots/v3.cpp	S_ATTACK=0 S_EXPAND=0 S_HOLD=0 S_HUNT=0 S_PATH_CUT=0 S_RUSH=0 S_SPREAD=0 S_STEAL=0	random combo: S_ATTACK S_HUNT S_EXPAND S_SPREAD S_RUSH S_HOLD S_STEAL S_PATH_CUT off	1	ui	1793820989
+v3-cTHSPRUSNGUPA559	bots/v3.cpp	S_GUARD_ATTACK=0 S_PATH_ADD=0 S_RUSH=0 S_SNIPE=0 S_SPAWN_FRONT=0 S_THIN=0	random combo: S_THIN S_SPAWN_FRONT S_RUSH S_SNIPE S_GUARD_ATTACK S_PATH_ADD off	1	ui	1793820990
+v3-cSETHCOST953	bots/v3.cpp	S_CONTEST=0 S_SEARCH=0 S_STEAL=0 S_THIN=0	random combo: S_SEARCH S_THIN S_CONTEST S_STEAL off	1	ui	1793820990
+v4r	versions/submitted_41637835_v4r-blocked8.cpp	ITERS=0	v4 speed (frozen live build), plain	1	ui	1793821572
+v4r-search	bots/v4r.cpp	S_SEARCH=1	bot9 + v3 search refinement	1	ui	1793821572
+v4r-growth	bots/v4r.cpp	S_BOT9=0 S_SEARCH=1	growth loop + v3 search	1	ui	1793821572
+v4-ref	bots/v4.cpp		v4 defaults: ladder growth loop (growth.h) as base plan + v3 search, ROLLOUT=0, W_UNIT=12, W_EXPOSE=10, v3 extras off	1	ui	1793821582
+v4-ref-noSEARCH	bots/v4.cpp	S_SEARCH=0	growth loop only (= bot3 GROWTH)	1	ui	1793821582
+v4-ref-rollout2	bots/v4.cpp	ROLLOUT=2	ablation: v3 rollouts	1	ui	1793821582
+v4-plan2	bots/v4.cpp	S_OPP_GROWTH=0 S_REFGROWTH=0	v3-base + S_PLAN2 planner fix, no growth loop	1	ui	1793821582
+v3-fs-r1	bots/v3.cpp	S_CONTEST=0 S_DOMINATE=0 S_ENDGAME=0 S_GUARD_ATTACK=0 S_HOLD=0 S_PATH_ADD=0 S_PATH_CUT=0 S_RUSH=0 S_SAFE=0 S_SNIPE=0 S_SPAWN_FRONT=0 S_SPREAD=0 S_STEAL=0 S_THIN=0	flag search round 1: S_BLOCK=1, 61% vs previous	1	ui	1793821688
+v3-fs-r2	bots/v3.cpp	S_CONTEST=0 S_DEFEND=0 S_DOMINATE=0 S_ENDGAME=0 S_GUARD_ATTACK=0 S_HOLD=0 S_PATH_ADD=0 S_PATH_CUT=0 S_RUSH=0 S_SAFE=0 S_SNIPE=0 S_SPAWN_FRONT=0 S_SPREAD=0 S_STEAL=0 S_THIN=0	flag search round 2: S_DEFEND=0, 60% vs previous	1	ui	1793822104
+v4r-pump	bots/v4r.cpp	S_PUMP=1	clear used triangle corners next turn	1	ui	1793824083
+v4r-pump-back	bots/v4r.cpp	S_PUMP=1 S_PUMP_BACK=1	clear corners + step back to recapture	1	ui	1793824083
+v4r-pump-spawn	bots/v4r.cpp	S_PUMP_SPAWN=1	spawn from every usable triangle	1	ui	1793824083
+v4r-pump-all	bots/v4r.cpp	S_PUMP=1 S_PUMP_BACK=1 S_PUMP_SPAWN=1	full pump cycle	1	ui	1793824083
+v4r-unit18	bots/v4r.cpp	B9_W_UNIT=18	economy: units worth more (default 12)	1	ui	1793824196
+v4r-unit8	bots/v4r.cpp	B9_W_UNIT=8	points: units worth less	1	ui	1793824196
+v4r-tri14	bots/v4r.cpp	B9_W_TRI=14	owned triangles worth more (default 10)	1	ui	1793824196
+v4r-threat14	bots/v4r.cpp	B9_W_THREAT=14	avoid surroundable units more (default 8)	1	ui	1793824196
+v4r-threat4	bots/v4r.cpp	B9_W_THREAT=4	take more surround risk	1	ui	1793824196
+v4r-expand	bots/v4r.cpp	B9_EXPAND=1	early expansion weights on	1	ui	1793824196
+v4r-end15	bots/v4r.cpp	B9_ENDGAME_TURNS=15	units keep value longer (default 30)	1	ui	1793824196
+v4r-end45	bots/v4r.cpp	B9_ENDGAME_TURNS=45	units lose value earlier	1	ui	1793824196
+v4r-margin0	bots/v4r.cpp	B9_MARGIN=0	search may leave the growth plan freely (default 2)	1	ui	1793824196
+v4r-pump-keep	bots/v4r.cpp	S_PUMP=1 S_PUMP_KEEP=1	clear used corners, except corners of owned triangles	1	ui	1793824196
+v4r-spawn-unit18	bots/v4r.cpp	B9_W_UNIT=18 S_PUMP_SPAWN=1	spawn everything + units worth more	1	ui	1793824196
+top	bots/top.cpp		A: top-style sparring bot (single units, spawn cycle)	0	ui	1793825583
+v4r-blocked3	bots/v4r.cpp	B9_W_BLOCKED=3	B: penalty for used triangles still blocked	1	ui	1793825583
+v4r-blocked8	versions/submitted_41637835_v4r-blocked8.cpp	B9_W_BLOCKED=8 ITERS=0	v4 speed (frozen live build 41637835), blocked8	1	ui	1793825583
+v4r-stack1	bots/v4r.cpp	B9_W_STACK=1	B: single units (stack penalty)	1	ui	1793825583
+v4r-blk5-stack1	bots/v4r.cpp	B9_W_BLOCKED=5 B9_W_STACK=1	B: both terms	1	ui	1793825583
+v4r-mix-idle	bots/v4r.cpp	B9_OPP_MIX=3	C: growth + idle opponent, average	1	ui	1793825583
+v4r-mix-top	bots/v4r.cpp	B9_OPP_MIX=5	C: growth + top-style opponent, average	1	ui	1793825583
+v4r-mix-all	bots/v4r.cpp	B9_OPP_MIX=7	C: all three opponent models, average	1	ui	1793825583
+v4r-mix-worst	bots/v4r.cpp	B9_OPP_MIX=7 B9_OPP_WORST=0.5	C: all three, half worst case	1	ui	1793825583
+v4r-blocked12	bots/v4r.cpp	B9_W_BLOCKED=12	B: blocked penalty 12	1	ui	1793825660
+v4r-blocked16	bots/v4r.cpp	B9_W_BLOCKED=16	B: blocked penalty 16	1	ui	1793825660
+v4r-blocked8-mixtop	bots/v4r.cpp	B9_OPP_MIX=5 B9_W_BLOCKED=8	B+C: blocked 8 + top-style opponent model	1	ui	1793825660
+frontier	bots/frontier.cpp		independent persistent triangle-campaign policy	1	ui	1793829285
+v4r-mix-all.f8fd3ad	bots/frozen/v4r-mix-all.f8fd3ad.cpp	B9_OPP_MIX=7	frozen v4r-mix-all at version 8fd3ad7df3ca	1	freeze	1793829612
+frontier-spread	bots/frontier.cpp	S_SPREAD=1	expansion by graph reach	1	ui	1793829639
+frontier-raid	bots/frontier.cpp	S_RAID=1	attack enemy income and owned corners	1	ui	1793829642
+frontier-fortify	bots/frontier.cpp	S_FORTIFY=1	consolidate around supported territory	1	ui	1793829642
+frontier-fork	bots/frontier.cpp	S_FORK=1	prioritize high-connectivity triangle forks	1	ui	1793829642
+frontier-hybrid	bots/frontier.cpp	S_DENIAL=1 S_FORK=1 S_HYBRID=1 S_SPREAD=1	combined expansion, denial, and tactical priorities	1	ui	1793829643
+frontier-denial	bots/frontier.cpp	S_DENIAL=1	hostile triangle denial	1	ui	1793829781
+frontier_planner	bots/frontier_planner.cpp		Independent weighted capture campaign planner under live evaluation	1	ui	1793830980
+frontier_planner~1	bots/frontier_planner.cpp	W_ATTACK=1.133 W_CONTEST=3.636 W_INCOME=13.82 W_RETAIN=2.749 W_ROUTE=1.793 W_UNIT_COST=1.216	cross frontier_planner × frontier_planner: W_INCOME 10→13.82, W_UNIT_COST 1.8→1.216, W_ROUTE 1.2→1.793, W_CONTEST 1.5→3.636, W_RETAIN 2→2.749, W_ATTACK 1→1.133	1	evo:frontier_planner	1793831436
+frontier_planner~2	bots/frontier_planner.cpp	W_ATTACK=1.332 W_CONTEST=1.183 W_INCOME=7.547 W_ROUTE=1.458 W_SPAWN=0.9609	cross frontier_planner × frontier_planner: W_INCOME 10→7.547, W_ROUTE 1.2→1.458, W_CONTEST 1.5→1.183, W_SPAWN 1→0.9609, W_ATTACK 1→1.332	1	evo:frontier_planner	1793831436
+frontier_planner~3	bots/frontier_planner.cpp	W_ATTACK=0.7674 W_PROGRESS=2.752 W_RETAIN=3.651 W_ROUTE=0.7659 W_UNIT_COST=1.844	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.844, W_ROUTE 1.2→0.7659, W_PROGRESS 2→2.752, W_RETAIN 2→3.651, W_ATTACK 1→0.7674	1	evo:frontier_planner	1793831436
+frontier_planner~4	bots/frontier_planner.cpp	W_ATTACK=0.7483 W_CONTEST=1.867 W_EXPOSURE=0.9703 W_SPAWN=0.5544 W_UNIT_COST=2.084	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→2.084, W_CONTEST 1.5→1.867, W_EXPOSURE 1→0.9703, W_SPAWN 1→0.5544, W_ATTACK 1→0.7483	1	evo:frontier_planner	1793831436
+frontier_planner~5	bots/frontier_planner.cpp	W_UNIT_COST=3.003	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→3.003	1	evo:frontier_planner	1793831436
+frontier_planner~6	bots/frontier_planner.cpp	W_ATTACK=2.799 W_INCOME=9.04 W_PROGRESS=0.6987 W_ROUTE=1.917 W_SPAWN=1.009 W_UNIT_COST=1.26	cross frontier_planner × frontier_planner: W_INCOME 10→9.04, W_UNIT_COST 1.8→1.26, W_ROUTE 1.2→1.917, W_PROGRESS 2→0.6987, W_SPAWN 1→1.009, W_ATTACK 1→2.799	1	evo:frontier_planner	1793831436
+frontier_planner~7	bots/frontier_planner.cpp	W_ATTACK=1.8 W_CONTEST=1.582 W_EXPOSURE=2.235 W_RETAIN=2.573 W_ROUTE=0.8441 W_UNIT_COST=1.505	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.505, W_ROUTE 1.2→0.8441, W_CONTEST 1.5→1.582, W_EXPOSURE 1→2.235, W_RETAIN 2→2.573, W_ATTACK 1→1.8	1	evo:frontier_planner	1793831436
+frontier_planner~8	bots/frontier_planner.cpp	W_CONTEST=0.8192 W_RETAIN=2.315 W_UNIT_COST=1.418	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.418, W_CONTEST 1.5→0.8192, W_RETAIN 2→2.315	1	evo:frontier_planner	1793831436
+frontier_planner~9	bots/frontier_planner.cpp	W_CONTEST=2.079 W_EXPOSURE=1.005 W_ROUTE=0.6403 W_UNIT_COST=1.133	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.133, W_ROUTE 1.2→0.6403, W_CONTEST 1.5→2.079, W_EXPOSURE 1→1.005	1	evo:frontier_planner	1793831436
+frontier_planner~10	bots/frontier_planner.cpp	W_EXPOSURE=0.927 W_UNIT_COST=1.138	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.138, W_EXPOSURE 1→0.927	1	evo:frontier_planner	1793831436
+frontier_planner~11	bots/frontier_planner.cpp	W_ATTACK=2.514 W_CONTEST=1.878 W_EXPOSURE=1.613 W_UNIT_COST=2.147	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→2.147, W_CONTEST 1.5→1.878, W_EXPOSURE 1→1.613, W_ATTACK 1→2.514	1	evo:frontier_planner	1793831436
+frontier_planner~12	bots/frontier_planner.cpp	W_INCOME=13.25 W_PROGRESS=1.058 W_ROUTE=1.749	cross frontier_planner × frontier_planner: W_INCOME 10→13.25, W_ROUTE 1.2→1.749, W_PROGRESS 2→1.058	1	evo:frontier_planner	1793831436
+frontier_planner~13	bots/frontier_planner.cpp	W_ATTACK=1.464 W_EXPOSURE=0.5164 W_INCOME=13.25 W_ROUTE=0.6885 W_SPAWN=1.643	cross frontier_planner × frontier_planner: W_INCOME 10→13.25, W_ROUTE 1.2→0.6885, W_EXPOSURE 1→0.5164, W_SPAWN 1→1.643, W_ATTACK 1→1.464	1	evo:frontier_planner	1793831436
+frontier_planner~14	bots/frontier_planner.cpp	W_ATTACK=1.133 W_RETAIN=2.251 W_ROUTE=0.986 W_SPAWN=0.6021 W_UNIT_COST=1.497	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.497, W_ROUTE 1.2→0.986, W_RETAIN 2→2.251, W_SPAWN 1→0.6021, W_ATTACK 1→1.133	1	evo:frontier_planner	1793831436
+frontier_planner~15	bots/frontier_planner.cpp	W_PROGRESS=5.34 W_SPAWN=0.4986	cross frontier_planner × frontier_planner: W_PROGRESS 2→5.34, W_SPAWN 1→0.4986	1	evo:frontier_planner	1793831436
+frontier_planner~16	bots/frontier_planner.cpp	W_ATTACK=1.334 W_EXPOSURE=0.5238 W_ROUTE=0.9797	cross frontier_planner × frontier_planner: W_ROUTE 1.2→0.9797, W_EXPOSURE 1→0.5238, W_ATTACK 1→1.334	1	evo:frontier_planner	1793831436
+frontier_planner~17	bots/frontier_planner.cpp	W_CONTEST=1.653	cross frontier_planner × frontier_planner: W_CONTEST 1.5→1.653	1	evo:frontier_planner	1793831436
+frontier_planner~18	bots/frontier_planner.cpp	W_ATTACK=1.222 W_CONTEST=0.8396 W_EXPOSURE=3.079	cross frontier_planner × frontier_planner: W_CONTEST 1.5→0.8396, W_EXPOSURE 1→3.079, W_ATTACK 1→1.222	1	evo:frontier_planner	1793831436
+frontier_planner~19	bots/frontier_planner.cpp	W_PROGRESS=1.917 W_ROUTE=0.9922	cross frontier_planner × frontier_planner: W_ROUTE 1.2→0.9922, W_PROGRESS 2→1.917	1	evo:frontier_planner	1793831436
+frontier_planner~20	bots/frontier_planner.cpp	W_ATTACK=0.4751 W_INCOME=10.77 W_ROUTE=0.8341 W_SPAWN=0.9478 W_UNIT_COST=2.544	cross frontier_planner × frontier_planner: W_INCOME 10→10.77, W_UNIT_COST 1.8→2.544, W_ROUTE 1.2→0.8341, W_SPAWN 1→0.9478, W_ATTACK 1→0.4751	1	evo:frontier_planner	1793831436
+frontier_planner~21	bots/frontier_planner.cpp	W_ATTACK=0.606 W_CONTEST=1.559 W_RETAIN=3.603	cross frontier_planner × frontier_planner: W_CONTEST 1.5→1.559, W_RETAIN 2→3.603, W_ATTACK 1→0.606	1	evo:frontier_planner	1793831436
+frontier_planner~22	bots/frontier_planner.cpp	W_ATTACK=1.157 W_CONTEST=1.039 W_EXPOSURE=1.301 W_PROGRESS=2.379 W_SPAWN=0.8058	cross frontier_planner × frontier_planner: W_PROGRESS 2→2.379, W_CONTEST 1.5→1.039, W_EXPOSURE 1→1.301, W_SPAWN 1→0.8058, W_ATTACK 1→1.157	1	evo:frontier_planner	1793831436
+frontier_planner~23	bots/frontier_planner.cpp	W_CONTEST=1.732 W_PROGRESS=1.802	cross frontier_planner × frontier_planner: W_PROGRESS 2→1.802, W_CONTEST 1.5→1.732	1	evo:frontier_planner	1793831436
+frontier_planner~24	bots/frontier_planner.cpp	W_RETAIN=1.414 W_SPAWN=1.52	cross frontier_planner × frontier_planner: W_RETAIN 2→1.414, W_SPAWN 1→1.52	1	evo:frontier_planner	1793831436
+frontier_planner~25	bots/frontier_planner.cpp	W_EXPOSURE=1.856 W_RETAIN=1.813 W_SPAWN=0.8144 W_UNIT_COST=1.595	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.595, W_EXPOSURE 1→1.856, W_RETAIN 2→1.813, W_SPAWN 1→0.8144	1	evo:frontier_planner	1793831436
+frontier_planner~26	bots/frontier_planner.cpp	W_EXPOSURE=0.8557 W_PROGRESS=1.872 W_SPAWN=1.011 W_UNIT_COST=2.428	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→2.428, W_PROGRESS 2→1.872, W_EXPOSURE 1→0.8557, W_SPAWN 1→1.011	1	evo:frontier_planner	1793831436
+frontier_planner~27	bots/frontier_planner.cpp	W_INCOME=9.637 W_ROUTE=3.684 W_SPAWN=1.052	cross frontier_planner × frontier_planner: W_INCOME 10→9.637, W_ROUTE 1.2→3.684, W_SPAWN 1→1.052	1	evo:frontier_planner	1793831436
+frontier_planner~28	bots/frontier_planner.cpp	W_ATTACK=0.929 W_EXPOSURE=1.62 W_PROGRESS=2.951 W_RETAIN=1.506 W_SPAWN=0.8933 W_UNIT_COST=1.373	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.373, W_PROGRESS 2→2.951, W_EXPOSURE 1→1.62, W_RETAIN 2→1.506, W_SPAWN 1→0.8933, W_ATTACK 1→0.929	1	evo:frontier_planner	1793831436
+frontier_planner~29	bots/frontier_planner.cpp	W_INCOME=20.41 W_ROUTE=2.576 W_SPAWN=1.568	cross frontier_planner × frontier_planner: W_INCOME 10→20.41, W_ROUTE 1.2→2.576, W_SPAWN 1→1.568	1	evo:frontier_planner	1793831436
+frontier_planner~30	bots/frontier_planner.cpp	W_CONTEST=0.5897 W_INCOME=8.889 W_PROGRESS=1.832 W_UNIT_COST=2.077	cross frontier_planner × frontier_planner: W_INCOME 10→8.889, W_UNIT_COST 1.8→2.077, W_PROGRESS 2→1.832, W_CONTEST 1.5→0.5897	1	evo:frontier_planner	1793831436
+frontier_planner~31	bots/frontier_planner.cpp	W_ATTACK=0.6783 W_CONTEST=0.8067 W_INCOME=5.995 W_RETAIN=1.034 W_ROUTE=2.127	cross frontier_planner × frontier_planner: W_INCOME 10→5.995, W_ROUTE 1.2→2.127, W_CONTEST 1.5→0.8067, W_RETAIN 2→1.034, W_ATTACK 1→0.6783	1	evo:frontier_planner	1793831436
+frontier_planner~32	bots/frontier_planner.cpp	W_CONTEST=1.513 W_EXPOSURE=1.596 W_INCOME=12.77 W_PROGRESS=0.8682 W_UNIT_COST=1.615	cross frontier_planner × frontier_planner: W_INCOME 10→12.77, W_UNIT_COST 1.8→1.615, W_PROGRESS 2→0.8682, W_CONTEST 1.5→1.513, W_EXPOSURE 1→1.596	1	evo:frontier_planner	1793831436
+frontier_planner~33	bots/frontier_planner.cpp	W_INCOME=5.929 W_PROGRESS=2.472 W_ROUTE=0.5309	cross frontier_planner × frontier_planner: W_INCOME 10→5.929, W_ROUTE 1.2→0.5309, W_PROGRESS 2→2.472	1	evo:frontier_planner	1793831436
+frontier_planner~34	bots/frontier_planner.cpp	W_ATTACK=0.8678 W_EXPOSURE=0.5986 W_INCOME=19.25	cross frontier_planner × frontier_planner: W_INCOME 10→19.25, W_EXPOSURE 1→0.5986, W_ATTACK 1→0.8678	1	evo:frontier_planner	1793831436
+frontier_planner~35	bots/frontier_planner.cpp	W_CONTEST=1.963 W_PROGRESS=4.371 W_ROUTE=1.371 W_SPAWN=1.507 W_UNIT_COST=1.954	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.954, W_ROUTE 1.2→1.371, W_PROGRESS 2→4.371, W_CONTEST 1.5→1.963, W_SPAWN 1→1.507	1	evo:frontier_planner	1793831436
+frontier_planner~36	bots/frontier_planner.cpp	W_ATTACK=2.381 W_ROUTE=1.741	cross frontier_planner × frontier_planner: W_ROUTE 1.2→1.741, W_ATTACK 1→2.381	1	evo:frontier_planner	1793831436
+frontier_planner~37	bots/frontier_planner.cpp	W_ATTACK=1.315 W_CONTEST=3.171 W_PROGRESS=1.155 W_ROUTE=2.161 W_SPAWN=1.063 W_UNIT_COST=3.195	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→3.195, W_ROUTE 1.2→2.161, W_PROGRESS 2→1.155, W_CONTEST 1.5→3.171, W_SPAWN 1→1.063, W_ATTACK 1→1.315	1	evo:frontier_planner	1793831436
+frontier_planner~38	bots/frontier_planner.cpp	W_INCOME=4.555 W_RETAIN=1.627 W_SPAWN=0.6479	cross frontier_planner × frontier_planner: W_INCOME 10→4.555, W_RETAIN 2→1.627, W_SPAWN 1→0.6479	1	evo:frontier_planner	1793831436
+frontier_planner~39	bots/frontier_planner.cpp	W_EXPOSURE=0.5369 W_PROGRESS=2.708 W_SPAWN=2.093 W_UNIT_COST=2.058	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→2.058, W_PROGRESS 2→2.708, W_EXPOSURE 1→0.5369, W_SPAWN 1→2.093	1	evo:frontier_planner	1793831436
+frontier_planner~40	bots/frontier_planner.cpp	W_CONTEST=2.03 W_EXPOSURE=1.065 W_INCOME=7.079	cross frontier_planner × frontier_planner: W_INCOME 10→7.079, W_CONTEST 1.5→2.03, W_EXPOSURE 1→1.065	1	evo:frontier_planner	1793831436
+frontier_planner~41	bots/frontier_planner.cpp	W_CONTEST=1.883 W_UNIT_COST=2.47	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→2.47, W_CONTEST 1.5→1.883	1	evo:frontier_planner	1793831436
+frontier_planner~42	bots/frontier_planner.cpp	W_CONTEST=0.587 W_EXPOSURE=1.571 W_ROUTE=1.119	cross frontier_planner × frontier_planner: W_ROUTE 1.2→1.119, W_CONTEST 1.5→0.587, W_EXPOSURE 1→1.571	1	evo:frontier_planner	1793831436
+frontier_planner~43	bots/frontier_planner.cpp	W_PROGRESS=1.207 W_UNIT_COST=1.79	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.79, W_PROGRESS 2→1.207	1	evo:frontier_planner	1793831436
+frontier_planner~44	bots/frontier_planner.cpp	W_CONTEST=1.729 W_INCOME=13.07 W_RETAIN=1.396 W_SPAWN=0.7327	cross frontier_planner × frontier_planner: W_INCOME 10→13.07, W_CONTEST 1.5→1.729, W_RETAIN 2→1.396, W_SPAWN 1→0.7327	1	evo:frontier_planner	1793831436
+frontier_planner~45	bots/frontier_planner.cpp	W_INCOME=7.347 W_PROGRESS=2.516 W_SPAWN=0.8637	cross frontier_planner × frontier_planner: W_INCOME 10→7.347, W_PROGRESS 2→2.516, W_SPAWN 1→0.8637	1	evo:frontier_planner	1793831436
+frontier_planner~46	bots/frontier_planner.cpp	W_ATTACK=0.7496 W_CONTEST=1.108 W_EXPOSURE=0.498 W_INCOME=28.97 W_RETAIN=3.556 W_ROUTE=1.698 W_UNIT_COST=1.528	cross frontier_planner × frontier_planner: W_INCOME 10→28.97, W_UNIT_COST 1.8→1.528, W_ROUTE 1.2→1.698, W_CONTEST 1.5→1.108, W_EXPOSURE 1→0.498, W_RETAIN 2→3.556, W_ATTACK 1→0.7496	1	evo:frontier_planner	1793831436
+frontier_planner~47	bots/frontier_planner.cpp	W_CONTEST=3.297 W_EXPOSURE=1.292 W_UNIT_COST=1.315	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.315, W_CONTEST 1.5→3.297, W_EXPOSURE 1→1.292	1	evo:frontier_planner	1793831436
+frontier_planner~48	bots/frontier_planner.cpp	W_CONTEST=0.7872 W_RETAIN=1.907	cross frontier_planner × frontier_planner: W_CONTEST 1.5→0.7872, W_RETAIN 2→1.907	1	evo:frontier_planner	1793831436
+frontier_planner~49	bots/frontier_planner.cpp	W_EXPOSURE=1.428 W_PROGRESS=3.05	cross frontier_planner × frontier_planner: W_PROGRESS 2→3.05, W_EXPOSURE 1→1.428	1	evo:frontier_planner	1793831436
+frontier_planner~50	bots/frontier_planner.cpp	W_EXPOSURE=2.562 W_ROUTE=1.051	cross frontier_planner × frontier_planner: W_ROUTE 1.2→1.051, W_EXPOSURE 1→2.562	1	evo:frontier_planner	1793831436
+frontier_planner~51	bots/frontier_planner.cpp	W_EXPOSURE=1.054 W_RETAIN=2.534 W_ROUTE=1.604 W_SPAWN=1.501 W_UNIT_COST=1.791	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.791, W_ROUTE 1.2→1.604, W_EXPOSURE 1→1.054, W_RETAIN 2→2.534, W_SPAWN 1→1.501	1	evo:frontier_planner	1793831436
+frontier_planner~52	bots/frontier_planner.cpp	W_EXPOSURE=0.329 W_RETAIN=4.54 W_SPAWN=0.5916	cross frontier_planner × frontier_planner: W_EXPOSURE 1→0.329, W_RETAIN 2→4.54, W_SPAWN 1→0.5916	1	evo:frontier_planner	1793831436
+frontier_planner~53	bots/frontier_planner.cpp	W_CONTEST=2.356 W_EXPOSURE=1.629 W_INCOME=6.823 W_RETAIN=1.689	cross frontier_planner × frontier_planner: W_INCOME 10→6.823, W_CONTEST 1.5→2.356, W_EXPOSURE 1→1.629, W_RETAIN 2→1.689	1	evo:frontier_planner	1793831436
+frontier_planner~54	bots/frontier_planner.cpp	W_INCOME=17.14 W_RETAIN=1.299	cross frontier_planner × frontier_planner: W_INCOME 10→17.14, W_RETAIN 2→1.299	1	evo:frontier_planner	1793831436
+frontier_planner~55	bots/frontier_planner.cpp	W_CONTEST=3.09 W_SPAWN=1.395	cross frontier_planner × frontier_planner: W_CONTEST 1.5→3.09, W_SPAWN 1→1.395	1	evo:frontier_planner	1793831436
+frontier_planner~56	bots/frontier_planner.cpp	W_INCOME=8.107 W_PROGRESS=1.411	cross frontier_planner × frontier_planner: W_INCOME 10→8.107, W_PROGRESS 2→1.411	1	evo:frontier_planner	1793831436
+frontier_planner~57	bots/frontier_planner.cpp	W_INCOME=22.92 W_RETAIN=1.802 W_ROUTE=2.153 W_UNIT_COST=2.35	cross frontier_planner × frontier_planner: W_INCOME 10→22.92, W_UNIT_COST 1.8→2.35, W_ROUTE 1.2→2.153, W_RETAIN 2→1.802	1	evo:frontier_planner	1793831436
+frontier_planner~58	bots/frontier_planner.cpp	W_ATTACK=1.063 W_INCOME=9.339 W_PROGRESS=1.764 W_RETAIN=3.147 W_ROUTE=1.051 W_UNIT_COST=0.7323	cross frontier_planner × frontier_planner: W_INCOME 10→9.339, W_UNIT_COST 1.8→0.7323, W_ROUTE 1.2→1.051, W_PROGRESS 2→1.764, W_RETAIN 2→3.147, W_ATTACK 1→1.063	1	evo:frontier_planner	1793831436
+frontier_planner~59	bots/frontier_planner.cpp	W_CONTEST=1.038 W_INCOME=21.35 W_RETAIN=2.503 W_UNIT_COST=1.357	cross frontier_planner × frontier_planner: W_INCOME 10→21.35, W_UNIT_COST 1.8→1.357, W_CONTEST 1.5→1.038, W_RETAIN 2→2.503	1	evo:frontier_planner	1793831436
+frontier_planner~60	bots/frontier_planner.cpp	W_ATTACK=0.7365 W_PROGRESS=2.123 W_RETAIN=1.264	cross frontier_planner × frontier_planner: W_PROGRESS 2→2.123, W_RETAIN 2→1.264, W_ATTACK 1→0.7365	1	evo:frontier_planner	1793831436
+frontier_planner~61	bots/frontier_planner.cpp	W_INCOME=8.05 W_PROGRESS=3.836 W_ROUTE=2.239 W_SPAWN=1.664 W_UNIT_COST=3.088	cross frontier_planner × frontier_planner: W_INCOME 10→8.05, W_UNIT_COST 1.8→3.088, W_ROUTE 1.2→2.239, W_PROGRESS 2→3.836, W_SPAWN 1→1.664	1	evo:frontier_planner	1793831436
+frontier_planner~62	bots/frontier_planner.cpp	W_EXPOSURE=1.004 W_INCOME=12.02 W_RETAIN=1.178	cross frontier_planner × frontier_planner: W_INCOME 10→12.02, W_EXPOSURE 1→1.004, W_RETAIN 2→1.178	1	evo:frontier_planner	1793831436
+frontier_planner~63	bots/frontier_planner.cpp	W_CONTEST=0.8701 W_INCOME=8.346 W_ROUTE=1.218	cross frontier_planner × frontier_planner: W_INCOME 10→8.346, W_ROUTE 1.2→1.218, W_CONTEST 1.5→0.8701	1	evo:frontier_planner	1793831436
+frontier_planner~64	bots/frontier_planner.cpp	W_ATTACK=0.9859 W_EXPOSURE=0.9921 W_ROUTE=0.5837 W_SPAWN=1.053	cross frontier_planner × frontier_planner: W_ROUTE 1.2→0.5837, W_EXPOSURE 1→0.9921, W_SPAWN 1→1.053, W_ATTACK 1→0.9859	1	evo:frontier_planner	1793831436
+frontier_planner~65	bots/frontier_planner.cpp	W_INCOME=7.433 W_PROGRESS=1.406 W_SPAWN=0.6038 W_UNIT_COST=1.478	cross frontier_planner × frontier_planner: W_INCOME 10→7.433, W_UNIT_COST 1.8→1.478, W_PROGRESS 2→1.406, W_SPAWN 1→0.6038	1	evo:frontier_planner	1793831436
+frontier_planner~66	bots/frontier_planner.cpp	W_ATTACK=0.54 W_RETAIN=3.303 W_SPAWN=2.601 W_UNIT_COST=2.595	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→2.595, W_RETAIN 2→3.303, W_SPAWN 1→2.601, W_ATTACK 1→0.54	1	evo:frontier_planner	1793831436
+frontier_planner~67	bots/frontier_planner.cpp	W_INCOME=3.155 W_RETAIN=3.168 W_ROUTE=1.156	cross frontier_planner × frontier_planner: W_INCOME 10→3.155, W_ROUTE 1.2→1.156, W_RETAIN 2→3.168	1	evo:frontier_planner	1793831436
+frontier_planner~68	bots/frontier_planner.cpp	W_PROGRESS=2.086 W_SPAWN=1.532	cross frontier_planner × frontier_planner: W_PROGRESS 2→2.086, W_SPAWN 1→1.532	1	evo:frontier_planner	1793831436
+frontier_planner~69	bots/frontier_planner.cpp	W_INCOME=18.5 W_PROGRESS=3.039 W_SPAWN=0.3524 W_UNIT_COST=2.818	cross frontier_planner × frontier_planner: W_INCOME 10→18.5, W_UNIT_COST 1.8→2.818, W_PROGRESS 2→3.039, W_SPAWN 1→0.3524	1	evo:frontier_planner	1793831436
+frontier_planner~70	bots/frontier_planner.cpp	W_ATTACK=0.7208 W_EXPOSURE=1.019 W_INCOME=10.36 W_RETAIN=1.708 W_SPAWN=1.474	cross frontier_planner × frontier_planner: W_INCOME 10→10.36, W_EXPOSURE 1→1.019, W_RETAIN 2→1.708, W_SPAWN 1→1.474, W_ATTACK 1→0.7208	1	evo:frontier_planner	1793831436
+frontier_planner~71	bots/frontier_planner.cpp	W_SPAWN=0.4731	cross frontier_planner × frontier_planner: W_SPAWN 1→0.4731	1	evo:frontier_planner	1793831436
+frontier_planner~72	bots/frontier_planner.cpp	W_CONTEST=1.734 W_INCOME=5.623 W_ROUTE=0.7703	cross frontier_planner × frontier_planner: W_INCOME 10→5.623, W_ROUTE 1.2→0.7703, W_CONTEST 1.5→1.734	1	evo:frontier_planner	1793831436
+frontier_planner~73	bots/frontier_planner.cpp	W_CONTEST=1.083 W_INCOME=6.581 W_RETAIN=1.218 W_UNIT_COST=2.643	cross frontier_planner × frontier_planner: W_INCOME 10→6.581, W_UNIT_COST 1.8→2.643, W_CONTEST 1.5→1.083, W_RETAIN 2→1.218	1	evo:frontier_planner	1793831436
+frontier_planner~74	bots/frontier_planner.cpp	W_ATTACK=0.8354 W_PROGRESS=1.62 W_RETAIN=4.572	cross frontier_planner × frontier_planner: W_PROGRESS 2→1.62, W_RETAIN 2→4.572, W_ATTACK 1→0.8354	1	evo:frontier_planner	1793831436
+frontier_planner~75	bots/frontier_planner.cpp	W_CONTEST=1.803 W_PROGRESS=1.459 W_ROUTE=2.181	cross frontier_planner × frontier_planner: W_ROUTE 1.2→2.181, W_PROGRESS 2→1.459, W_CONTEST 1.5→1.803	1	evo:frontier_planner	1793831436
+frontier_planner~76	bots/frontier_planner.cpp	W_INCOME=11.34 W_ROUTE=1.488	cross frontier_planner × frontier_planner: W_INCOME 10→11.34, W_ROUTE 1.2→1.488	1	evo:frontier_planner	1793831436
+frontier_planner~77	bots/frontier_planner.cpp	W_INCOME=4.676 W_SPAWN=1.166 W_UNIT_COST=1.334	cross frontier_planner × frontier_planner: W_INCOME 10→4.676, W_UNIT_COST 1.8→1.334, W_SPAWN 1→1.166	1	evo:frontier_planner	1793831436
+frontier_planner~78	bots/frontier_planner.cpp	W_CONTEST=1.436 W_PROGRESS=1.27 W_RETAIN=2.013 W_ROUTE=1.125 W_UNIT_COST=2.501	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→2.501, W_ROUTE 1.2→1.125, W_PROGRESS 2→1.27, W_CONTEST 1.5→1.436, W_RETAIN 2→2.013	1	evo:frontier_planner	1793831436
+frontier_planner~79	bots/frontier_planner.cpp	W_ATTACK=0.6343 W_CONTEST=1.684 W_EXPOSURE=1.195 W_PROGRESS=1.174 W_UNIT_COST=1.827	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.827, W_PROGRESS 2→1.174, W_CONTEST 1.5→1.684, W_EXPOSURE 1→1.195, W_ATTACK 1→0.6343	1	evo:frontier_planner	1793831436
+frontier_planner~80	bots/frontier_planner.cpp	W_CONTEST=0.6989 W_UNIT_COST=1.068	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.068, W_CONTEST 1.5→0.6989	1	evo:frontier_planner	1793831436
+frontier_planner~81	bots/frontier_planner.cpp	W_EXPOSURE=1.508 W_INCOME=16.01 W_SPAWN=0.6165	cross frontier_planner × frontier_planner: W_INCOME 10→16.01, W_EXPOSURE 1→1.508, W_SPAWN 1→0.6165	1	evo:frontier_planner	1793831436
+frontier_planner~82	bots/frontier_planner.cpp	W_ATTACK=2.448 W_PROGRESS=1.502 W_RETAIN=1.685 W_UNIT_COST=1.879	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.879, W_PROGRESS 2→1.502, W_RETAIN 2→1.685, W_ATTACK 1→2.448	1	evo:frontier_planner	1793831436
+frontier_planner~83	bots/frontier_planner.cpp	W_ATTACK=0.6627 W_PROGRESS=2.515 W_ROUTE=1.03 W_SPAWN=1.379	cross frontier_planner × frontier_planner: W_ROUTE 1.2→1.03, W_PROGRESS 2→2.515, W_SPAWN 1→1.379, W_ATTACK 1→0.6627	1	evo:frontier_planner	1793831436
+frontier_planner~84	bots/frontier_planner.cpp	W_PROGRESS=4.447 W_RETAIN=1.349 W_ROUTE=0.6153 W_UNIT_COST=2.811	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→2.811, W_ROUTE 1.2→0.6153, W_PROGRESS 2→4.447, W_RETAIN 2→1.349	1	evo:frontier_planner	1793831436
+frontier_planner~85	bots/frontier_planner.cpp	W_CONTEST=1.13 W_PROGRESS=2.072 W_ROUTE=0.9984 W_SPAWN=1.55	cross frontier_planner × frontier_planner: W_ROUTE 1.2→0.9984, W_PROGRESS 2→2.072, W_CONTEST 1.5→1.13, W_SPAWN 1→1.55	1	evo:frontier_planner	1793831436
+frontier_planner~86	bots/frontier_planner.cpp	W_CONTEST=1.827 W_INCOME=11.8 W_PROGRESS=3.726 W_UNIT_COST=0.7697	cross frontier_planner × frontier_planner: W_INCOME 10→11.8, W_UNIT_COST 1.8→0.7697, W_PROGRESS 2→3.726, W_CONTEST 1.5→1.827	1	evo:frontier_planner	1793831436
+frontier_planner~87	bots/frontier_planner.cpp	W_ATTACK=1.152 W_INCOME=18.46 W_ROUTE=1.766 W_SPAWN=3.306 W_UNIT_COST=1.526	cross frontier_planner × frontier_planner: W_INCOME 10→18.46, W_UNIT_COST 1.8→1.526, W_ROUTE 1.2→1.766, W_SPAWN 1→3.306, W_ATTACK 1→1.152	1	evo:frontier_planner	1793831436
+frontier_planner~88	bots/frontier_planner.cpp	W_CONTEST=0.9426 W_ROUTE=0.833 W_UNIT_COST=3.1	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→3.1, W_ROUTE 1.2→0.833, W_CONTEST 1.5→0.9426	1	evo:frontier_planner	1793831436
+frontier_planner~89	bots/frontier_planner.cpp	W_ATTACK=0.9959 W_CONTEST=2.671 W_EXPOSURE=0.8027 W_PROGRESS=2.856 W_ROUTE=1.426	cross frontier_planner × frontier_planner: W_ROUTE 1.2→1.426, W_PROGRESS 2→2.856, W_CONTEST 1.5→2.671, W_EXPOSURE 1→0.8027, W_ATTACK 1→0.9959	1	evo:frontier_planner	1793831436
+frontier_planner~90	bots/frontier_planner.cpp	W_PROGRESS=2.225 W_RETAIN=1.589 W_ROUTE=0.8109 W_SPAWN=1.592	cross frontier_planner × frontier_planner: W_ROUTE 1.2→0.8109, W_PROGRESS 2→2.225, W_RETAIN 2→1.589, W_SPAWN 1→1.592	1	evo:frontier_planner	1793831436
+frontier_planner~91	bots/frontier_planner.cpp	W_ATTACK=0.575 W_EXPOSURE=1.115 W_PROGRESS=1.993 W_SPAWN=0.7315 W_UNIT_COST=1.492	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→1.492, W_PROGRESS 2→1.993, W_EXPOSURE 1→1.115, W_SPAWN 1→0.7315, W_ATTACK 1→0.575	1	evo:frontier_planner	1793831436
+frontier_planner~92	bots/frontier_planner.cpp	W_ATTACK=0.535 W_INCOME=6.621 W_ROUTE=1.087 W_SPAWN=1.272	cross frontier_planner × frontier_planner: W_INCOME 10→6.621, W_ROUTE 1.2→1.087, W_SPAWN 1→1.272, W_ATTACK 1→0.535	1	evo:frontier_planner	1793831436
+frontier_planner~93	bots/frontier_planner.cpp	W_EXPOSURE=0.6234 W_INCOME=5.633 W_ROUTE=0.807 W_SPAWN=0.6628	cross frontier_planner × frontier_planner: W_INCOME 10→5.633, W_ROUTE 1.2→0.807, W_EXPOSURE 1→0.6234, W_SPAWN 1→0.6628	1	evo:frontier_planner	1793831436
+frontier_planner~94	bots/frontier_planner.cpp	W_ATTACK=1.379 W_RETAIN=1.661	cross frontier_planner × frontier_planner: W_RETAIN 2→1.661, W_ATTACK 1→1.379	1	evo:frontier_planner	1793831436
+frontier_planner~95	bots/frontier_planner.cpp	W_INCOME=12 W_PROGRESS=2.465 W_ROUTE=0.9207	cross frontier_planner × frontier_planner: W_INCOME 10→12, W_ROUTE 1.2→0.9207, W_PROGRESS 2→2.465	1	evo:frontier_planner	1793831436
+frontier_planner~96	bots/frontier_planner.cpp	W_ATTACK=0.7259 W_CONTEST=2.109 W_INCOME=5.379	cross frontier_planner × frontier_planner: W_INCOME 10→5.379, W_CONTEST 1.5→2.109, W_ATTACK 1→0.7259	1	evo:frontier_planner	1793831436
+frontier_planner~97	bots/frontier_planner.cpp	W_ATTACK=1.724 W_PROGRESS=1.254 W_SPAWN=1.025 W_UNIT_COST=4.268	cross frontier_planner × frontier_planner: W_UNIT_COST 1.8→4.268, W_PROGRESS 2→1.254, W_SPAWN 1→1.025, W_ATTACK 1→1.724	1	evo:frontier_planner	1793831436
+frontier_planner~98	bots/frontier_planner.cpp	W_CONTEST=2.305 W_RETAIN=3.429 W_SPAWN=1.342	cross frontier_planner × frontier_planner: W_CONTEST 1.5→2.305, W_RETAIN 2→3.429, W_SPAWN 1→1.342	1	evo:frontier_planner	1793831436
+frontier_planner~99	bots/frontier_planner.cpp	W_EXPOSURE=2.189 W_INCOME=6.39 W_PROGRESS=2.441 W_ROUTE=0.8194 W_SPAWN=0.7658 W_UNIT_COST=1.332	cross frontier_planner × frontier_planner: W_INCOME 10→6.39, W_UNIT_COST 1.8→1.332, W_ROUTE 1.2→0.8194, W_PROGRESS 2→2.441, W_EXPOSURE 1→2.189, W_SPAWN 1→0.7658	1	evo:frontier_planner	1793831436
+frontier_planner~100	bots/frontier_planner.cpp	W_EXPOSURE=1.378 W_INCOME=4.69 W_SPAWN=3.146	cross frontier_planner × frontier_planner: W_INCOME 10→4.69, W_EXPOSURE 1→1.378, W_SPAWN 1→3.146	1	evo:frontier_planner	1793831436
+frontier_planner~101	bots/frontier_planner.cpp	W_CONTEST=1.196 W_EXPOSURE=2.189 W_INCOME=6.421 W_PROGRESS=2.441 W_SPAWN=1.166 W_UNIT_COST=1.332	cross frontier_planner~77 × frontier_planner~99: W_INCOME 4.676→6.421, W_CONTEST 1.5→1.196	1	evo:frontier_planner	1793831498
+frontier_planner~102	bots/frontier_planner.cpp	W_ATTACK=0.5783 W_EXPOSURE=1.054 W_INCOME=5.64 W_PROGRESS=2.38 W_RETAIN=3.303 W_ROUTE=1.604 W_SPAWN=2.601 W_UNIT_COST=2.878	cross frontier_planner~51 × frontier_planner~66: W_INCOME 10→5.64, W_UNIT_COST 2.595→2.878, W_PROGRESS 2→2.38, W_ATTACK 0.54→0.5783	1	evo:frontier_planner	1793831508
+frontier_planner~103	bots/frontier_planner.cpp	W_ATTACK=2.799 W_CONTEST=1.963 W_INCOME=5.637 W_PROGRESS=4.371 W_ROUTE=1.917 W_SPAWN=1.372 W_UNIT_COST=1.425	cross frontier_planner~6 × frontier_planner~35: W_INCOME 9.04→5.637, W_UNIT_COST 1.954→1.425, W_SPAWN 1.009→1.372	1	evo:frontier_planner	1793831518
+frontier_planner~104	bots/frontier_planner.cpp	W_ATTACK=0.3256 W_CONTEST=1.238 W_EXPOSURE=0.9641 W_INCOME=8.673 W_PROGRESS=0.7234 W_ROUTE=0.807 W_SPAWN=0.6628 W_UNIT_COST=4.708	cross frontier_planner~93 × frontier_planner: W_INCOME 5.633→8.673, W_UNIT_COST 1.8→4.708, W_PROGRESS 2→0.7234, W_CONTEST 1.5→1.238, W_EXPOSURE 0.6234→0.9641, W_ATTACK 1→0.3256	1	evo:frontier_planner	1793831703
+frontier_planner~105	bots/frontier_planner.cpp	W_ATTACK=0.54 W_EXPOSURE=2.594 W_INCOME=3.69 W_RETAIN=5.491 W_SPAWN=2.601	cross frontier_planner~100 × frontier_planner~66: W_INCOME 4.69→3.69, W_EXPOSURE 1.378→2.594, W_RETAIN 3.303→5.491	1	evo:frontier_planner	1793831713
+frontier_planner~106	bots/frontier_planner.cpp	W_CONTEST=2.079 W_EXPOSURE=1.005 W_ROUTE=0.6403 W_SPAWN=0.5165 W_UNIT_COST=1.133	cross frontier_planner~9 × frontier_planner: W_SPAWN 1→0.5165	1	evo:frontier_planner	1793831723
+frontier_planner~107	bots/frontier_planner.cpp	W_PROGRESS=4.036 W_RETAIN=0.7217 W_ROUTE=0.9891 W_UNIT_COST=1.797	cross frontier_planner × frontier_planner~63: W_UNIT_COST 1.8→1.797, W_ROUTE 1.218→0.9891, W_PROGRESS 2→4.036, W_RETAIN 2→0.7217	1	evo:frontier_planner	1793831733
+frontier_planner~108	bots/frontier_planner.cpp	W_ATTACK=1.465 W_EXPOSURE=1.019 W_INCOME=6.549 W_RETAIN=1.708 W_ROUTE=1.087 W_SPAWN=1.474	cross frontier_planner~92 × frontier_planner~70: W_INCOME 10.36→6.549, W_ATTACK 0.7208→1.465	1	evo:frontier_planner	1793831743
+frontier_planner~109	bots/frontier_planner.cpp	W_ATTACK=0.7735 W_EXPOSURE=0.78 W_PROGRESS=4.447 W_RETAIN=0.9355 W_ROUTE=0.6655 W_SPAWN=1.592 W_UNIT_COST=3.339	cross frontier_planner~84 × frontier_planner~90: W_UNIT_COST 2.811→3.339, W_ROUTE 0.6153→0.6655, W_EXPOSURE 1→0.78, W_RETAIN 1.589→0.9355, W_ATTACK 1→0.7735	1	evo:frontier_planner	1793831753
+frontier_planner~110	bots/frontier_planner.cpp	W_EXPOSURE=2.562 W_PROGRESS=1.784 W_RETAIN=5.006 W_ROUTE=0.9984 W_SPAWN=1.351	cross frontier_planner~50 × frontier_planner~85: W_PROGRESS 2→1.784, W_RETAIN 2→5.006, W_SPAWN 1.55→1.351	1	evo:frontier_planner	1793831764
+frontier_planner~111	bots/frontier_planner.cpp	W_ATTACK=0.7264 W_CONTEST=4.148 W_EXPOSURE=1.019 W_INCOME=6.549 W_PROGRESS=1.506 W_RETAIN=1.708 W_ROUTE=1.087 W_SPAWN=2.548 W_UNIT_COST=0.6606	cross frontier_planner~108 × frontier_planner~100: W_UNIT_COST 1.8→0.6606, W_PROGRESS 2→1.506, W_CONTEST 1.5→4.148, W_SPAWN 3.146→2.548, W_ATTACK 1.465→0.7264	1	evo:frontier_planner	1793831774
+frontier_planner~112	bots/frontier_planner.cpp	W_ATTACK=2.514 W_CONTEST=1.978 W_EXPOSURE=0.6705 W_INCOME=6.827 W_UNIT_COST=3.232	cross frontier_planner~11 × frontier_planner: W_INCOME 10→6.827, W_UNIT_COST 2.147→3.232, W_CONTEST 1.878→1.978, W_EXPOSURE 1.613→0.6705	1	evo:frontier_planner	1793831784
+frontier_planner~113	bots/frontier_planner.cpp	W_ATTACK=0.2293 W_EXPOSURE=0.5169 W_INCOME=20.41 W_PROGRESS=2.752 W_RETAIN=3.63 W_ROUTE=0.7659 W_SPAWN=2.484 W_UNIT_COST=1.844	cross frontier_planner~29 × frontier_planner~3: W_EXPOSURE 1→0.5169, W_RETAIN 2→3.63, W_SPAWN 1.568→2.484, W_ATTACK 0.7674→0.2293	1	evo:frontier_planner	1793831794
+frontier_planner~114	bots/frontier_planner.cpp	W_ATTACK=1.332 W_CONTEST=1.183 W_INCOME=5.784 W_PROGRESS=2.515 W_RETAIN=2.665 W_ROUTE=1.458 W_SPAWN=1.379	cross frontier_planner~83 × frontier_planner~2: W_INCOME 10→5.784, W_RETAIN 2→2.665	1	evo:frontier_planner	1793831804
+frontier_planner~115	bots/frontier_planner.cpp	W_ATTACK=0.8678 W_EXPOSURE=0.2541 W_INCOME=7.275 W_PROGRESS=0.9493 W_RETAIN=0.9212 W_ROUTE=1.408 W_SPAWN=0.5734	cross frontier_planner~34 × frontier_planner~12: W_INCOME 19.25→7.275, W_ROUTE 1.749→1.408, W_PROGRESS 1.058→0.9493, W_EXPOSURE 0.5986→0.2541, W_RETAIN 2→0.9212, W_SPAWN 1→0.5734	1	evo:frontier_planner	1793831815
+frontier_planner~116	bots/frontier_planner.cpp	W_ATTACK=0.6956 W_EXPOSURE=1.005 W_INCOME=4.756 W_PROGRESS=2.001 W_RETAIN=1.708 W_ROUTE=0.4311 W_SPAWN=3.066 W_UNIT_COST=2.124	cross frontier_planner~108 × frontier_planner~9: W_INCOME 6.549→4.756, W_UNIT_COST 1.133→2.124, W_ROUTE 0.6403→0.4311, W_PROGRESS 2→2.001, W_SPAWN 1.474→3.066, W_ATTACK 1.465→0.6956	1	evo:frontier_planner	1793831825
+frontier_planner~117	bots/frontier_planner.cpp	W_CONTEST=0.8192 W_EXPOSURE=1.398 W_RETAIN=1.82 W_UNIT_COST=0.9583	cross frontier_planner~8 × frontier_planner~82: W_UNIT_COST 1.879→0.9583, W_EXPOSURE 1→1.398, W_RETAIN 2.315→1.82	1	evo:frontier_planner	1793831835
+frontier_planner~118	bots/frontier_planner.cpp	W_ATTACK=0.843 W_CONTEST=2.305 W_INCOME=18.56 W_PROGRESS=2.515 W_RETAIN=5.794 W_SPAWN=1.342 W_UNIT_COST=3.1	cross frontier_planner~98 × frontier_planner~88: W_INCOME 10→18.56, W_PROGRESS 2→2.515, W_RETAIN 3.429→5.794, W_ATTACK 1→0.843	1	evo:frontier_planner	1793831845
+frontier_planner~119	bots/frontier_planner.cpp	W_ATTACK=0.6627 W_INCOME=22.92 W_PROGRESS=3.515 W_RETAIN=2.715 W_ROUTE=2.153 W_SPAWN=3.158 W_UNIT_COST=2.35	cross frontier_planner~83 × frontier_planner~57: W_PROGRESS 2.515→3.515, W_RETAIN 2→2.715, W_SPAWN 1.379→3.158	1	evo:frontier_planner	1793831855
+frontier_planner~120	bots/frontier_planner.cpp	W_ATTACK=1.228 W_CONTEST=2.201 W_INCOME=18.5 W_PROGRESS=3.039 W_ROUTE=0.9922 W_SPAWN=0.3524 W_UNIT_COST=15.24	cross frontier_planner~69 × frontier_planner~19: W_UNIT_COST 2.818→15.24, W_CONTEST 1.5→2.201, W_ATTACK 1→1.228	1	evo:frontier_planner	1793831866
+frontier_planner~121	bots/frontier_planner.cpp	W_ATTACK=0.6343 W_CONTEST=1.684 W_EXPOSURE=1.195 W_PROGRESS=1.174 W_ROUTE=0.6403 W_SPAWN=0.7047 W_UNIT_COST=1.133	cross frontier_planner~106 × frontier_planner~79: W_SPAWN 0.5165→0.7047	1	evo:frontier_planner	1793831876
+frontier_planner~122	bots/frontier_planner.cpp	W_ATTACK=0.7222 W_PROGRESS=4.447 W_RETAIN=1.442 W_ROUTE=1.045 W_SPAWN=0.2487 W_UNIT_COST=2.375	cross frontier_planner~84 × frontier_planner~71: W_UNIT_COST 2.811→2.375, W_ROUTE 0.6153→1.045, W_RETAIN 1.349→1.442, W_SPAWN 0.4731→0.2487, W_ATTACK 1→0.7222	1	evo:frontier_planner	1793831886
+frontier_planner~123	bots/frontier_planner.cpp	W_ATTACK=1.452 W_CONTEST=0.3721 W_EXPOSURE=1.115 W_INCOME=3.69 W_PROGRESS=1.656 W_RETAIN=3.327 W_SPAWN=2.601	cross frontier_planner~105 × frontier_planner~91: W_PROGRESS 1.993→1.656, W_CONTEST 1.5→0.3721, W_RETAIN 5.491→3.327, W_ATTACK 0.575→1.452	1	evo:frontier_planner	1793831896
+frontier_planner~124	bots/frontier_planner.cpp	W_ATTACK=0.7264 W_CONTEST=1.993 W_EXPOSURE=1.019 W_PROGRESS=2.196 W_ROUTE=5.682 W_SPAWN=1.063 W_UNIT_COST=3.195	cross frontier_planner~37 × frontier_planner~111: W_ROUTE 2.161→5.682, W_PROGRESS 1.506→2.196, W_CONTEST 3.171→1.993	1	evo:frontier_planner	1793831906
+frontier_planner~125	bots/frontier_planner.cpp	W_ATTACK=1.465 W_EXPOSURE=1.019 W_INCOME=9.453 W_RETAIN=1.708 W_ROUTE=1.087 W_SPAWN=2.191 W_UNIT_COST=2.137	cross frontier_planner~70 × frontier_planner~108: W_INCOME 6.549→9.453, W_UNIT_COST 1.8→2.137, W_SPAWN 1.474→2.191	1	evo:frontier_planner	1793831917
+frontier_planner~126	bots/frontier_planner.cpp	W_CONTEST=0.9561 W_EXPOSURE=1.629 W_PROGRESS=1.784 W_RETAIN=5.006 W_ROUTE=0.9984 W_SPAWN=1.351 W_UNIT_COST=2.502	cross frontier_planner~110 × frontier_planner~53: W_UNIT_COST 1.8→2.502, W_CONTEST 1.5→0.9561	1	evo:frontier_planner	1793831927
+frontier_planner~127	bots/frontier_planner.cpp	W_ATTACK=0.7136 W_CONTEST=1.734 W_EXPOSURE=0.9394 W_INCOME=3.598 W_PROGRESS=3.999 W_UNIT_COST=3.003	cross frontier_planner~5 × frontier_planner~72: W_INCOME 5.623→3.598, W_PROGRESS 2→3.999, W_EXPOSURE 1→0.9394, W_ATTACK 1→0.7136	1	evo:frontier_planner	1793831937
+frontier_planner~128	bots/frontier_planner.cpp	W_ATTACK=0.575 W_CONTEST=1.963 W_INCOME=5.637 W_PROGRESS=2.607 W_ROUTE=1.917 W_SPAWN=1.372 W_UNIT_COST=0.9422	cross frontier_planner~103 × frontier_planner~91: W_UNIT_COST 1.425→0.9422, W_PROGRESS 1.993→2.607	1	evo:frontier_planner	1793831947
+frontier_planner~129	bots/frontier_planner.cpp	W_CONTEST=0.5036 W_EXPOSURE=3.079 W_INCOME=13.58 W_PROGRESS=2.644 W_ROUTE=0.3445 W_SPAWN=1.555	cross frontier_planner~85 × frontier_planner~18: W_INCOME 10→13.58, W_ROUTE 0.9984→0.3445, W_PROGRESS 2.072→2.644, W_CONTEST 0.8396→0.5036, W_SPAWN 1.55→1.555	1	evo:frontier_planner	1793831958
+frontier_planner~130	bots/frontier_planner.cpp	W_ATTACK=0.575 W_CONTEST=1.943 W_EXPOSURE=1.909 W_PROGRESS=1.784 W_RETAIN=5.006 W_ROUTE=0.9984 W_SPAWN=1.351	cross frontier_planner~110 × frontier_planner~91: W_CONTEST 1.5→1.943, W_EXPOSURE 2.562→1.909	1	evo:frontier_planner	1793831968
+frontier_planner~131	bots/frontier_planner.cpp	W_EXPOSURE=2.324 W_INCOME=6.39 W_PROGRESS=0.7314 W_RETAIN=1.218 W_ROUTE=1.336 W_SPAWN=0.7658 W_UNIT_COST=2.429	cross frontier_planner~99 × frontier_planner~12: W_UNIT_COST 1.332→2.429, W_ROUTE 1.749→1.336, W_PROGRESS 1.058→0.7314, W_EXPOSURE 2.189→2.324, W_RETAIN 2→1.218	1	evo:frontier_planner	1793831978
+frontier_planner~132	bots/frontier_planner.cpp	W_ATTACK=1.441 W_EXPOSURE=1.076 W_INCOME=17.14 W_PROGRESS=1.917 W_RETAIN=1.299 W_ROUTE=0.9922 W_UNIT_COST=1.294	cross frontier_planner~54 × frontier_planner~19: W_UNIT_COST 1.8→1.294, W_EXPOSURE 1→1.076, W_ATTACK 1→1.441	1	evo:frontier_planner	1793831988
+frontier_planner~133	bots/frontier_planner.cpp	W_CONTEST=2.305 W_EXPOSURE=1.234 W_RETAIN=3.326 W_ROUTE=1.115 W_SPAWN=1.342 W_UNIT_COST=1.659	cross frontier_planner~98 × frontier_planner~96: W_UNIT_COST 1.8→1.659, W_ROUTE 1.2→1.115, W_EXPOSURE 1→1.234, W_RETAIN 3.429→3.326	1	evo:frontier_planner	1793831998
+frontier_planner~134	bots/frontier_planner.cpp	W_ATTACK=1.133 W_EXPOSURE=0.9492 W_INCOME=7.419 W_RETAIN=1.034 W_ROUTE=2.175 W_SPAWN=0.6021 W_UNIT_COST=3.438	cross frontier_planner~14 × frontier_planner~31: W_INCOME 10→7.419, W_UNIT_COST 1.497→3.438, W_ROUTE 0.986→2.175, W_EXPOSURE 1→0.9492	1	evo:frontier_planner	1793832009
+v5-speed	bots/frozen/v5-speed.cpp		C1: blocked8, 2x faster search (wall time, same 28 ms budget)	1	ui	1793834162
+live-41637835	versions/submitted_41637835_v4r-blocked8.cpp		live code (blocked8, wall time)	1	ui	1793834162
+v5-speed-wt	bots/frozen/v5-speed.cpp	ITERS=0	C1: blocked8 with 2x faster search, wall time 28 ms /7	1	ui	1793834224
+live-wt	versions/submitted_41637835_v4r-blocked8.cpp	ITERS=0	live 41637835 (blocked8), wall time 28 ms /7	1	ui	1793834224
+live-blocked8-old	versions/submitted_41637835_v4r-blocked8.cpp	B9_W_BLOCKED=8 ITERS=0	live 41637835 code (old speed), blocked8	1	ui	1793834571
+v5r	bots/v5r.cpp		V5: fast search, plain	1	ui	1793834675
+v5r-blocked8	bots/v5r.cpp	B9_W_BLOCKED=8	V5: fast search, blocked8	1	ui	1793834675
+v5r-blocked16	bots/v5r.cpp	B9_W_BLOCKED=16	V5: fast search, blocked16	1	ui	1793834675
+v6	bots/frozen/v6-r1.cpp		Gold base: v5r logic, W_BLOCKED=8, CPU clock	0	ui	1793903363
+v6-stack1	bots/frozen/v6-r1.cpp	B9_W_STACK=-1	stack bonus 1	0	ui	1793903363
+v6-stack2	bots/frozen/v6-r1.cpp	B9_W_STACK=-2	stack bonus 2	0	ui	1793903363
+v6-stack4	bots/frozen/v6-r1.cpp	B9_W_STACK=-4	stack bonus 4	0	ui	1793903363
+v6-contest2	bots/frozen/v6-r1.cpp	B9_W_CONTEST=2	contest penalty 2	0	ui	1793903363
+v6-house1	bots/frozen/v6-r1.cpp	B9_W_HOUSE=1	house weight 1 (less spreading)	0	ui	1793903363
+v6-stack2-house1	bots/frozen/v6-r1.cpp	B9_W_HOUSE=1 B9_W_STACK=-2	stack bonus 2 + house 1	0	ui	1793903363
+v6-frontier-house1	work/frontier/bots/v6.cpp	B9_W_HOUSE=1	frontier: held-house weight 2->1 (less spreading, stack 1.5 at t10); batch vs v6 154-114	1	ui	1793904802
+v6-frontier-house1-border	work/frontier/bots/v6.cpp	B9_W_HOUSE=1 G_BORDER=1	frontier: house1 + idle units reinforce border corners to 2 (growth.h BORDER); batch vs v6 39-35	0	ui	1793904802
+v6-stack1-house1	bots/frozen/v6-r1.cpp	B9_W_HOUSE=1 B9_W_STACK=-1	live stack1 + frontier agent house1	0	ui	1793904846
+v6-stack1-unit16	bots/v6.cpp	B9_W_STACK=-1 B9_W_UNIT=16	analyst: live losses mostly out-grown (7/15, fewer units t10); unit 12->16 favours spawning (LEARNINGS 6.6)	1	ui	1793905196
+v6-stack1-groups2	bots/frozen/v6-r1.cpp	B9_GROUPS=2 B9_W_STACK=-1	live + group moves (2: 2 vacate, 3 capture+vacate)	0	ui	1793905428
+v6-stack1-groups3	bots/frozen/v6-r1.cpp	B9_GROUPS=3 B9_W_STACK=-1	live + group moves (3: 2 vacate, 3 capture+vacate)	0	ui	1793905428
+v6-addpath-fix	work/addpath/bots/v6.cpp	B9_PATH_FIX=1	addpath: keep W_BLOCKED penalty in slow eval when a path changes the triangle list (v6 skipped it: hidden bonus for paths)	0	ui	1793905489
+v6-opening-roll	work/opening/bots/v6.cpp	OPEN=1	turn-1 opening plan: ~15 rollouts (8 turns, own bot vs idle opponent, best-of + branching), followed until contact	0	ui	1793905518
+v6-stack1-open	bots/frozen/v6-r1.cpp	B9_W_STACK=-1 OPEN=1	live stack1 + turn-1 opening plan	0	ui	1793905577
+v6-cut-nopath	work/cut/bots/v6.cpp	B9_CUT_FILTER=1 B9_PATH_OPTS=0	no ADD_PATH options, REMOVE_PATH only on opponent-triangle edges: saves slow-sim evals (time mode 127-73 vs v6)	0	ui	1793905737
+v6-cut-snipe	work/cut/bots/v6.cpp	B9_CUT_FILTER=1 B9_CUT_KILL=1 B9_PATH_OPTS=0 B9_W_CUT=40	nopath + value 40 per destroyed opponent triangle + cut-and-surround kill macros	0	ui	1793905737
+v6-stack1-open-unit16	bots/frozen/v6-r1.cpp	B9_W_STACK=-1 B9_W_UNIT=16 OPEN=1	analyst run 3: live losses 17/27 out-grown; unit16 on top of stack1-open, batch 46-34 vs stack1-open (seeds 301,401)	0	ui	1793905804
+v6-stack1-open-nopath	bots/frozen/v6-r1.cpp	B9_PATHS=0 B9_W_STACK=-1 OPEN=1	stack1 + opening + no path options (speed, cut agent)	0	ui	1793905878
+v6-stack1-nopath	bots/frozen/v6-r1.cpp	B9_PATHS=0 B9_W_STACK=-1	stack1 + no path options	0	ui	1793905878
+v6-open-nopath-tri14	bots/frozen/v6-r1.cpp	B9_PATHS=0 B9_W_STACK=-1 B9_W_TRI=14 OPEN=1	analyst run 4: top hold 3.1 triangles/turn t5-14 vs us 1.7; batch vs open-nopath 137-100 (3 seeds)	0	ui	1793906482
+v6-open-nopath-tri14-unit16	bots/frozen/v6-r1.cpp	B9_PATHS=0 B9_W_STACK=-1 B9_W_TRI=14 B9_W_UNIT=16 OPEN=1	analyst run 4: tri14 + unit16; batch vs open-nopath 117-80 (2 seeds)	0	ui	1793906482
+v6-stack1-open-nopath-stall2	bots/frozen/v6-r1.cpp	B9_PATHS=0 B9_W_STACK=-1 OPEN=1 STALL=2	live + stall guard (replay 917141141 froze 8 turns)	0	ui	1793906513
+v6-hunt-finish	work/hunt/bots/v6.cpp	B9_H_BEHIND=1.3 B9_H_BTHREAT=1.5 B9_H_DENY=8 B9_H_KILL=8 B9_H_LEAD=1.5 B9_H_TRI=3 B9_H_WIN=300 B9_PATHS=0 B9_W_STACK=-1 OPEN=1	hunt: phase weights (ahead: kill/deny/tri/win bonus; behind: threat x1.5) on the baseline	0	ui	1793906637

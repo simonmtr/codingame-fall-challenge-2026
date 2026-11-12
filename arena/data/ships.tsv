@@ -1,0 +1,9 @@
+1793819670	41637151	ref-ladder	submitted_41637151_ref-ladder.cpp	
+1793822631	41637473	v4r	submitted_41637473_v4r.cpp	
+1793825707	41637745	v4r-blocked8	submitted_41637745_v4r-blocked8.cpp	B9_W_BLOCKED=8
+1793826650	41637835	v4r-blocked8	submitted_41637835_v4r-blocked8.cpp	B9_W_BLOCKED=8	2201
+1793826660	41637836	v4r-blocked8-mixtop	submitted_41637836_v4r-blocked8-mixtop.cpp	B9_OPP_MIX=5 B9_W_BLOCKED=8	2251
+1793830181	41638141	v4r-blocked8-mixtop	submitted_41638141_v4r-blocked8-mixtop.cpp	B9_OPP_MIX=5 B9_W_BLOCKED=8	2222
+1793903513	41644949	v6-stack1	submitted_41644949_v6-stack1.cpp	B9_W_STACK=-1	1605
+1793906130	41645287	v6-stack1-open-nopath	submitted_41645287_v6-stack1-open-nopath.cpp	B9_PATHS=0 B9_W_STACK=-1 OPEN=1	1662
+1793906980	41645398	v6-open-nopath-tri14-unit16	submitted_41645398_v6-open-nopath-tri14-unit16.cpp	B9_PATHS=0 B9_W_STACK=-1 B9_W_TRI=14 B9_W_UNIT=16 OPEN=1	1647

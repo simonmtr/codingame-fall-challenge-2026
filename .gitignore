@@ -1,5 +1,3 @@
-# separate clone of https://github.com/eulerscheZahl/TryAngle-Catch
-referee/
 # compiled bots and simulator
 sim/*
 !sim/*.cpp
@@ -13,15 +11,13 @@ submit_bot*.cpp
 battles/*.log
 battles/*.json
 
-# arena runtime state, build cache and binary
-arena/data/
+# arena build cache and binary (arena/data/ is kept: the logs behind the README numbers)
 arena/build/
 arena/arena
 
 # batch engine binary and game outputs
 batch/batch
 batch/out/
-work/
 
 # compiled analysis tools and bots (built from learn/*.cpp and bot sources)
 learn/bot3g

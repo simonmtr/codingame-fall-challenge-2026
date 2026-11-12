@@ -33,6 +33,9 @@ Exact rules, as implemented and verified: [`sim/engine.h`](sim/engine.h) and [`d
 | `tools/` | Single-file inliner for submissions, online A/B tests, ladder and top-game fetchers. |
 | `topgames/`, `battles/`, `maps/` | Downloaded games of top players and our online test games (inputs to the analysis). |
 | `docs/` | Results, learnings, feature list, backlog, game statements, and [`study-notes.md`](docs/study-notes.md). |
+| `arena/data/` | The arena's raw logs: every game result (`results.tsv`), rating history, CodinGame ladder polls, submissions, events. |
+| `work/` | Private copies of the repo in which the strategy agents worked (one folder per idea: opening, economy, cut, ...); compiled binaries left out. Results are summarised in `learn/strategies_log.md`. |
+| `referee/` | Git submodule: the game's official referee ([`docs/referee.md`](docs/referee.md)). |
 
 Languages: C++17 for the bot, the engine, the arena and the batch engine; Python 3 and shell for tooling.
 
