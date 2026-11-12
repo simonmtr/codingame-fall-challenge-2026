@@ -22,3 +22,24 @@ arena/arena
 batch/batch
 batch/out/
 work/
+
+# compiled analysis tools and bots (built from learn/*.cpp and bot sources)
+learn/bot3g
+learn/bot9
+learn/dump
+learn/events
+learn/ref
+learn/replay
+learn/timereplay
+learn/v3
+learn/v4
+
+# Python and OS clutter
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+.env
+
+# make targets
+build/

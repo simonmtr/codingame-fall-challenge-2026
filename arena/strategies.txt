@@ -9,7 +9,7 @@ v3-noHUNT | bots/v3.cpp | S_HUNT=0 | ablation
 v3-noEXPAND | bots/v3.cpp | S_EXPAND=0 | ablation
 v3-noCYCLE | bots/v3.cpp | S_CYCLE=0 | ablation
 v3-oppIdle | bots/v3.cpp | S_OPP=0 | search assumes the opponent stands still
-ref-ladder | submitted_41628885_bot_v2_bossplan_refine_macros.cpp | | yardstick: current ladder bot (Silver ~265), separate process, wall-time budget
+ref-ladder | versions/submitted_41628885_bot_v2_bossplan_refine_macros.cpp | | yardstick: current ladder bot (Silver ~265), separate process, wall-time budget
 frontier | bots/frontier.cpp | | independent persistent triangle-campaign policy
 rnd | bots/rnd.cpp | | random bot, floor
 frontier-spread | bots/frontier.cpp | S_SPREAD=1 | expansion by graph reach

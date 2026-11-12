@@ -851,7 +851,7 @@ static string shipPrepare(const string &name) {
     return o.str();
 }
 static void addResultsRow(const string &sid, const string &name, const string &file, const string &desc) {
-    string p = ROOT + "/RESULTS.md"; bool ok; string md = readFile(p, &ok);
+    string p = ROOT + "/docs/RESULTS.md"; bool ok; string md = readFile(p, &ok);
     if (!ok) return;
     vector<string> lines = splitStr(md, '\n'); int last = -1;
     for (int i = 0; i < (int)lines.size(); i++) { if (lines[i].rfind("## ", 0) == 0 && last >= 0) break; if (lines[i].size() > 2 && lines[i].rfind("| ", 0) == 0 && isdigit((unsigned char)lines[i][2])) last = i; }
@@ -876,7 +876,7 @@ static string shipConfirm(const string &token) {
     lock_guard<mutex> l(M);
     if (code != 201 || sid.empty()) { event("ship: " + sp.name + " FAILED: HTTP " + to_string(code) + " " + resp.substr(0, 300)); return "{\"error\":" + q("CodinGame answered HTTP " + to_string(code) + ": " + resp.substr(0, 500)) + "}"; }
     string safe = sp.name; for (auto &c : safe) if (c == '~' || c == '.') c = '_';
-    string file = "submitted_" + sid + "_" + safe + ".cpp";
+    string file = "versions/submitted_" + sid + "_" + safe + ".cpp";
     writeFile(ROOT + "/" + file, sp.code);
     auto s = findS(sp.name);
     string desc = "arena strategy (" + (s ? s->source : string("?")) + (sp.params.empty() ? "" : ", " + sp.params) + ")";
@@ -1008,7 +1008,7 @@ static string paramsJson(const string &name) {
 }
 static string sourcesJson() {
     vector<string> files;
-    for (string sub : {"bots/", "bots/frozen/", ""}) {
+    for (string sub : {"bots/", "bots/frozen/", "versions/"}) {
         vector<string> part;
         if (DIR *d = opendir((ROOT + "/" + sub).c_str())) { while (auto *e = readdir(d)) { string n = e->d_name; if (n.size() > 4 && n.substr(n.size() - 4) == ".cpp" && n.rfind("submit_", 0) != 0 && n != "submit.cpp") part.push_back(sub + n); } closedir(d); }
         sort(part.begin(), part.end());

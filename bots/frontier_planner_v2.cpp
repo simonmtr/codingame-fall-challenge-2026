@@ -15,6 +15,11 @@
     X(S_THREAT, 1) \
     X(S_DEFENCE, 1) \
     X(S_GROWTH_SEED, 1) \
+    X(S_FLOW_THREAT, 1) \
+    X(S_MULTI_FRONT, 1) \
+    X(S_PATHS, 1) \
+    X(S_PATH_REPLY, 1) \
+    X(PATH_OPTS, 3) \
     X(PREDICT_EVALS, 80) \
     X(SPAWN_CAP, 36) \
     X(SPAWN_END, 10) \
@@ -28,16 +33,18 @@
     X(W_STACK, 1.0) \
     X(W_RISK, 8.0) \
     X(W_ATTACK_THREAT, 4.0) \
+    X(W_PATH, 1.0) \
     X(W_OPP_WORST, 0.35)
 
 namespace frontier_planner_v2 {
 struct Bot : BotBase {
     int ITERS=0, EPI=8, BUDGET_MS=26, FIRST_TURN_MS=300, SPEEDUP=1;
     int SEED=2026, S_THREAT=1, S_DEFENCE=1, S_GROWTH_SEED=1;
+    int S_FLOW_THREAT=1, S_MULTI_FRONT=1, S_PATHS=1, S_PATH_REPLY=1, PATH_OPTS=3;
     int PREDICT_EVALS=80, SPAWN_CAP=36, SPAWN_END=10;
     double W_SCORE=1.0, W_TRI=12.0, W_UNIT=16.0, W_HOUSE=1.5;
     double W_CORNER=1.6, W_ROUTE=1.2, W_BLOCKED=6.0, W_STACK=1.0;
-    double W_RISK=8.0, W_ATTACK_THREAT=4.0, W_OPP_WORST=0.35;
+    double W_RISK=8.0, W_ATTACK_THREAT=4.0, W_PATH=1.0, W_OPP_WORST=0.35;
     Game g;
     vector<vector<int>> hops;
     bool first=true;
@@ -50,22 +57,31 @@ struct Bot : BotBase {
     struct Var {
         int kind;                 // 0: one unit, 1: one owned triangle's action
         int source=-1, tri=-1;
-        vector<int> opts;         // unit destination; or none/spawn corner/1000+attack target
+        vector<int> opts;         // unit destination; triangle: none/spawn/attack/add-path/remove-path
         int cur=0;
     };
     vector<Var> vars;
     vector<vector<int>> unitAt;
+    vector<vector<int>> legalPathEnds;
+    double addPathScores[2][NODE_COUNT][NODE_COUNT]{};
     vector<int> triVar;
-    vector<char> blockedAtStart;
+    set<array<int,3>> blockedAtStart;
+
+    static array<int,3> triKey(const Tri &t) {
+        array<int,3> k={t.a,t.b,t.c}; sort(k.begin(),k.end()); return k;
+    }
+    static int addPathOpt(int a,int b) { return 20000+100*a+b; }
+    static int removePathOpt(int a,int b) { return 30000+100*a+b; }
 
     explicit Bot(const ParamGet &get) {
 #define READ(name) if (const char *p=get(#name)) name=atof(p)
         READ(ITERS); READ(EPI); READ(BUDGET_MS); READ(FIRST_TURN_MS); READ(SPEEDUP);
         READ(SEED); READ(S_THREAT); READ(S_DEFENCE); READ(S_GROWTH_SEED);
+        READ(S_FLOW_THREAT); READ(S_MULTI_FRONT); READ(S_PATHS); READ(S_PATH_REPLY); READ(PATH_OPTS);
         READ(PREDICT_EVALS); READ(SPAWN_CAP); READ(SPAWN_END);
         READ(W_SCORE); READ(W_TRI); READ(W_UNIT); READ(W_HOUSE); READ(W_CORNER);
         READ(W_ROUTE); READ(W_BLOCKED); READ(W_STACK); READ(W_RISK);
-        READ(W_ATTACK_THREAT); READ(W_OPP_WORST);
+        READ(W_ATTACK_THREAT); READ(W_PATH); READ(W_OPP_WORST);
 #undef READ
         rng.seed((unsigned)SEED);
         topModel.cfg.wTri=10.0; topModel.cfg.wOppTri=10.0;
@@ -85,6 +101,88 @@ struct Bot : BotBase {
     }
     static Game::Task attackTask(const Tri &tr,int p,int h) {
         Game::Task t{}; t.type=0; t.player=p; t.a=tr.a; t.b=tr.b; t.c=tr.c; t.d=h; return t;
+    }
+
+    static Game::Task pathTask(const Tri &tr,int p,int opt) {
+        int from=(opt%10000)/100, to=opt%100, q[3]={tr.a,tr.b,tr.c}, other[2],k=0;
+        for (int c:q) if (c!=from) other[k++]=c;
+        Game::Task t{}; t.type=opt<30000?3:4; t.player=p;
+        t.a=from; t.b=other[0]; t.c=other[1]; t.d=to;
+        return t;
+    }
+
+    double addPathPotential(const Game &s,int p,int a,int b) const {
+        Game h=s; h.addEdge(a,b);
+        int e=1-p; double value=0;
+        for (int c:s.nb[a]) if (c!=b && s.adjacent(b,c)) {
+            bool inside=false;
+            for (int z=0;z<s.n;z++) if (h.inside(z,a,b,c)) { inside=true; break; }
+            if (inside) continue;
+            int mine=(h.nodeOwner(a)==p)+(h.nodeOwner(b)==p)+(h.nodeOwner(c)==p);
+            int theirs=(h.nodeOwner(a)==e)+(h.nodeOwner(b)==e)+(h.nodeOwner(c)==e);
+            value+=W_CORNER*(mine*mine-theirs*theirs);
+            if (mine==3) value+=0.6*W_TRI;
+            if (theirs==3) value-=0.6*W_TRI;
+        }
+        double route[2]={0,0};
+        int nearest[2][NODE_COUNT],toA[2],toB[2];
+        for (int q=0;q<2;q++) {
+            toA[q]=toB[q]=NODE_COUNT;
+            for (int x=0;x<s.n;x++) nearest[q][x]=NODE_COUNT;
+            for (int u=0;u<s.n;u++) if (s.units[q][u]>0) {
+                toA[q]=min(toA[q],hops[u][a]); toB[q]=min(toB[q],hops[u][b]);
+                for (int x=0;x<s.n;x++) nearest[q][x]=min(nearest[q][x],hops[u][x]);
+            }
+        }
+        for (const Tri &t:s.tri) for (int q=0;q<2;q++) if (t.owner!=q && t.can[q])
+            for (int x:{t.a,t.b,t.c}) if (s.nodeOwner(x)!=q && nearest[q][x]<NODE_COUNT) {
+                int after=min(nearest[q][x],min(toA[q]+1+hops[b][x],toB[q]+1+hops[a][x]));
+                if (after<nearest[q][x]) route[q]+=exp(-0.58*after)-exp(-0.58*nearest[q][x]);
+            }
+        value+=4.0*max(0.5,W_ROUTE)*(route[p]-route[e]);
+        return W_PATH*value;
+    }
+
+    double removePathPotential(const Game &s,int p,int a,int b) const {
+        int e=1-p; double value=0;
+        for (const Tri &t:s.tri) {
+            bool uses=(t.a==a||t.b==a||t.c==a) && (t.a==b||t.b==b||t.c==b);
+            if (!uses) continue;
+            if (t.owner==e) value+=W_TRI;
+            else if (t.owner==p) value-=W_TRI;
+            else {
+                int mine=(s.nodeOwner(t.a)==p)+(s.nodeOwner(t.b)==p)+(s.nodeOwner(t.c)==p);
+                int theirs=(s.nodeOwner(t.a)==e)+(s.nodeOwner(t.b)==e)+(s.nodeOwner(t.c)==e);
+                value+=0.2*W_CORNER*(theirs*theirs-mine*mine);
+            }
+        }
+        return W_PATH*value;
+    }
+
+    vector<int> pathOptions(int p,int ti) const {
+        vector<pair<double,int>> scored;
+        if (!S_PATHS || g.league<3 || ti<0 || ti>=(int)g.tri.size()) return {};
+        const Tri &t=g.tri[ti];
+        if (!g.canUse(t,p,1)) return {};
+        for (int c:{t.a,t.b,t.c}) {
+            if (c<(int)legalPathEnds.size()) for (int x:legalPathEnds[c]) {
+                if (g.triHasNode(t,x)) continue;
+                double v=addPathScores[p][c][x];
+                if (v>0) scored.push_back({v,addPathOpt(c,x)});
+            }
+            for (int x:g.nb[c]) if (!g.triHasNode(t,x)) {
+                double v=removePathPotential(g,p,c,x);
+                if (v>0) scored.push_back({v,removePathOpt(c,x)});
+            }
+        }
+        stable_sort(scored.begin(),scored.end(),[](auto a,auto b){return a.first>b.first;});
+        vector<int> out; set<int> seen;
+        int limit=max(0,min(8,PATH_OPTS));
+        if (!limit) return out;
+        for (auto x:scored) if (seen.insert(x.second).second) {
+            out.push_back(x.second); if ((int)out.size()>=limit) break;
+        }
+        return out;
     }
 
     void makeVars() {
@@ -111,6 +209,7 @@ struct Bot : BotBase {
                 stable_sort(targets.begin(),targets.end(),[](auto a,auto b){return a.first>b.first;});
                 if (targets.size()>5) targets.resize(5);
                 for (auto x:targets) v.opts.push_back(1000+x.second);
+                for (int x:pathOptions(0,i)) v.opts.push_back(x);
             }
             triVar[i]=(int)vars.size(); vars.push_back(std::move(v));
         }
@@ -144,6 +243,48 @@ struct Bot : BotBase {
                 if (available<need) { all=false; break; }
             }
             if (all) total+=s.units[p][h];
+        }
+        return total;
+    }
+
+    int threatenedUnitsFlow(const Game &s,int p) const {
+        int e=1-p,total=0,enemyTotal=s.totalUnits(e);
+        for (int h=0;h<s.n;h++) if (s.units[p][h]>0 && !s.nb[h].empty()) {
+            const vector<int> &ring=s.nb[h]; int needTotal=0;
+            for (int w:ring) needTotal+=s.units[p][w]+1;
+            if (needTotal>enemyTotal) continue;
+            int source=0,loc0=1,target0=loc0+s.n,sink=target0+(int)ring.size(),nv=sink+1;
+            struct Edge { int to,rev,cap; };
+            vector<vector<Edge>> net(nv);
+            auto add=[&](int a,int b,int c) {
+                Edge x{b,(int)net[b].size(),c},y{a,(int)net[a].size(),0};
+                net[a].push_back(x); net[b].push_back(y);
+            };
+            for (int z=0;z<s.n;z++) if (s.units[e][z]>0) {
+                add(source,loc0+z,s.units[e][z]);
+                for (int k=0;k<(int)ring.size();k++) if (z==ring[k] || s.adjacent(z,ring[k]))
+                    add(loc0+z,target0+k,enemyTotal);
+            }
+            for (int k=0;k<(int)ring.size();k++) add(target0+k,sink,s.units[p][ring[k]]+1);
+            int flow=0; vector<int> level(nv),it(nv);
+            while (flow<needTotal) {
+                fill(level.begin(),level.end(),-1); level[source]=0; vector<int> q{source};
+                for (size_t i=0;i<q.size();i++) for (const Edge &x:net[q[i]])
+                    if (x.cap>0 && level[x.to]<0) level[x.to]=level[q[i]]+1,q.push_back(x.to);
+                if (level[sink]<0) break;
+                fill(it.begin(),it.end(),0);
+                function<int(int,int)> dfs=[&](int v,int f)->int {
+                    if (v==sink) return f;
+                    for (int &i=it[v];i<(int)net[v].size();i++) {
+                        Edge &x=net[v][i]; if (x.cap<=0 || level[x.to]!=level[v]+1) continue;
+                        int d=dfs(x.to,min(f,x.cap)); if (!d) continue;
+                        x.cap-=d; net[x.to][x.rev].cap+=d; return d;
+                    }
+                    return 0;
+                };
+                int d; while (flow<needTotal && (d=dfs(source,needTotal-flow))>0) flow+=d;
+            }
+            if (flow==needTotal) total+=s.units[p][h];
         }
         return total;
     }
@@ -266,7 +407,12 @@ struct Bot : BotBase {
             if (x<0) continue;
             const Tri &t=g.tri[v.tri];
             if (x<1000) out.push_back(spawnTask(t,0,x));
-            else out.push_back(attackTask(t,0,x-1000));
+            else if (x<20000) out.push_back(attackTask(t,0,x-1000));
+            else {
+                Game::Task q=pathTask(t,0,x);
+                if (q.type==3) q.cost=g.dist2(q.a,q.d);
+                out.push_back(q);
+            }
         }
         for (int a=0;a<g.n;a++) for (int b=0;b<g.n;b++) if (moveCount[a][b]) out.push_back(moveTask(0,a,b,moveCount[a][b]));
         return out;
@@ -285,7 +431,7 @@ struct Bot : BotBase {
                     int oi=optionFor(vi,dest);
                     if (oi>=0) { vars[vi].cur=oi; used[vi]=1; --left; }
                 }
-            } else if (t.type==2 || t.type==0) {
+            } else if (t.type==2 || t.type==0 || t.type==3 || t.type==4) {
                 int ti=-1;
                 for (int i=0;i<(int)g.tri.size();i++) {
                     const Tri &u=g.tri[i];
@@ -294,14 +440,14 @@ struct Bot : BotBase {
                         (u.a==t.c||u.b==t.c||u.c==t.c)) { ti=i; break; }
                 }
                 if (ti<0 || triVar[ti]<0) continue;
-                int choice=t.type==2?t.a:1000+t.d;
+                int choice=t.type==2?t.a:t.type==0?1000+t.d:t.type==3?addPathOpt(t.a,t.d):removePathOpt(t.a,t.d);
                 int oi=optionFor(triVar[ti],choice);
                 if (oi>=0) vars[triVar[ti]].cur=oi;
             }
         }
     }
 
-    double evaluate(const Game &s) const {
+    double evaluate(const Game &s,bool topologyChanged=false) const {
         int left=max(0,200-turnNo), ntri=(int)s.tri.size();
         int ot[2]={s.ownedTris(0),s.ownedTris(1)}, un[2]={s.totalUnits(0),s.totalUnits(1)};
         const double WIN=1000000.0;
@@ -321,15 +467,16 @@ struct Bot : BotBase {
             double mult=t.owner==1?1.35:1.0;
             if (t.owner!=0 && t.can[0]) v+=W_CORNER*mult*k0*k0;
             if (t.owner!=1 && t.can[1]) v-=W_CORNER*mult*k1*k1;
-            if (ti<(int)blockedAtStart.size() && blockedAtStart[ti] && t.owner==-1 && !t.can[0]) v-=W_BLOCKED*late;
+            if (blockedAtStart.count(triKey(t)) && t.owner==-1 && !t.can[0]) v-=W_BLOCKED*late;
         }
         for (int h=0;h<s.n;h++) {
             int a=s.units[0][h], b=s.units[1][h];
             v-=W_STACK*max(0,a-1); v+=W_STACK*max(0,b-1);
         }
         if (S_THREAT) {
-            v-=W_RISK*late*threatenedUnits(s,0);
-            v+=W_RISK*late*threatenedUnits(s,1);
+            auto threats=[&](int p) { return S_FLOW_THREAT?threatenedUnitsFlow(s,p):threatenedUnits(s,p); };
+            v-=W_RISK*late*threats(0);
+            v+=W_RISK*late*threats(1);
         }
         // An intact enemy triangle can remove one adjacent stack before our
         // movement commands resolve. Price its best available target directly.
@@ -345,7 +492,11 @@ struct Bot : BotBase {
         // Distance-weighted fronts let the search compare preparation for a
         // capture against static unit and score values without rewarding every
         // unrelated corner equally.
-        double front[2]={0,0};
+        vector<vector<int>> pathHops;
+        const vector<vector<int>> *distances=&hops;
+        if (topologyChanged) { pathHops.assign(s.n,{}); for (int x=0;x<s.n;x++) pathHops[x]=s.bfs(x); distances=&pathHops; }
+        const auto &dist=*distances;
+        double front[2]={0,0}; vector<double> campaigns[2];
         for (const Tri &t:s.tri) {
             if (t.owner==0||t.owner==1) continue;
             for (int p=0;p<2;p++) {
@@ -354,12 +505,20 @@ struct Bot : BotBase {
                 for (int x:c) {
                     if (own[x]==p) { ++ownCount; continue; }
                     int best=NODE_COUNT;
-                    for (int u=0;u<s.n;u++) if (s.units[p][u]>0) best=min(best,hops[u][x]);
+                    for (int u=0;u<s.n;u++) if (s.units[p][u]>0) best=min(best,dist[u][x]);
                     if (best<NODE_COUNT) approach+=exp(-0.58*best);
                 }
                 double value=(p==0?1.0:1.0)*(0.45*ownCount+0.55*ownCount*ownCount)+0.45*approach;
                 if (t.owner==1-p) value*=1.25;
-                front[p]=max(front[p],value);
+                front[p]=max(front[p],value); campaigns[p].push_back(value);
+            }
+        }
+        if (S_MULTI_FRONT) {
+            for (int p=0;p<2;p++) {
+                sort(campaigns[p].begin(),campaigns[p].end(),greater<double>());
+                front[p]=0;
+                const double discount[4]={1.0,0.55,0.30,0.15};
+                for (int i=0;i<(int)campaigns[p].size()&&i<4;i++) front[p]+=discount[i]*campaigns[p][i];
             }
         }
         v+=W_ROUTE*(front[0]-front[1]);
@@ -367,15 +526,35 @@ struct Bot : BotBase {
     }
 
     double scoreAgainst(const vector<Game::Task> &mine,const vector<vector<Game::Task>> &responses) const {
-        if (responses.empty()) { Game h=g; h.runTasks(mine); while(h.finalizeTurn()){} return evaluate(h); }
+        if (responses.empty()) { Game h=g; h.runTasks(mine); while(h.finalizeTurn()){} bool tc=false; for (auto &t:mine) tc|=t.type>=3; return evaluate(h,tc); }
         double sum=0,worst=1e100;
         for (const auto &reply:responses) {
             Game h=g; vector<Game::Task> all=mine; all.insert(all.end(),reply.begin(),reply.end());
             h.runTasks(std::move(all)); while(h.finalizeTurn()){}
-            double x=evaluate(h); sum+=x; worst=min(worst,x);
+            bool topologyChanged=false;
+            for (const auto &t:mine) topologyChanged|=t.type>=3;
+            for (const auto &t:reply) topologyChanged|=t.type>=3;
+            double x=evaluate(h,topologyChanged); sum+=x; worst=min(worst,x);
         }
         double avg=sum/responses.size();
         return (1.0-W_OPP_WORST)*avg+W_OPP_WORST*worst;
+    }
+
+    vector<Game::Task> bestPathReply() const {
+        if (!S_PATH_REPLY || !S_PATHS || g.league<3) return {};
+        Game::Task bestTask{}; bool found=false; double worst=1e100;
+        for (int ti=0;ti<(int)g.tri.size();ti++) {
+            const Tri &t=g.tri[ti];
+            if (!g.canUse(t,1,1)) continue;
+            for (int opt:pathOptions(1,ti)) {
+                Game::Task q=pathTask(t,1,opt);
+                if (q.type==3) q.cost=g.dist2(q.a,q.d);
+                Game h=g; h.runTasks({q}); while(h.finalizeTurn()){}
+                double value=evaluate(h,true);
+                if (value<worst) { worst=value; bestTask=q; found=true; }
+            }
+        }
+        return found?vector<Game::Task>{bestTask}:vector<Game::Task>{};
     }
 
     vector<vector<pair<int,int>>> surroundMacros() const {
@@ -463,6 +642,7 @@ struct Bot : BotBase {
             if (t.type==0) out+="ATTACK "+to_string(t.a)+" "+to_string(t.b)+" "+to_string(t.c)+" "+to_string(t.d);
             else if (t.type==1) out+="MOVE "+to_string(t.a)+" "+to_string(t.b)+" "+to_string(t.d);
             else if (t.type==2) out+="SPAWN "+to_string(t.a)+" "+to_string(t.b)+" "+to_string(t.c);
+            else if (t.type==3 || t.type==4) out+=string(t.type==3?"ADD_PATH ":"REMOVE_PATH ")+to_string(t.a)+" "+to_string(t.b)+" "+to_string(t.c)+" "+to_string(t.d);
         }
         return out.empty()?"WAIT":out;
     }
@@ -470,9 +650,16 @@ struct Bot : BotBase {
     string turn(istream &in) override {
         if (!readTurn(in,g,first)) return "";
         first=false; ++turnNo;
-        blockedAtStart.assign(g.tri.size(),0);
-        for (int i=0;i<(int)g.tri.size();i++) blockedAtStart[i]=g.tri[i].owner==-1 && !g.tri[i].can[0];
+        blockedAtStart.clear();
+        for (const Tri &t:g.tri) if (t.owner==-1 && !t.can[0]) blockedAtStart.insert(triKey(t));
         hops.assign(g.n,{}); for (int x=0;x<g.n;x++) hops[x]=g.bfs(x);
+        legalPathEnds.assign(g.n,{});
+        memset(addPathScores,0,sizeof addPathScores);
+        if (S_PATHS && g.league>=3) for (int a=0;a<g.n;a++) for (int b=a+1;b<g.n;b++)
+            if (!g.adjacent(a,b) && !g.blocked(a,b)) {
+                legalPathEnds[a].push_back(b); legalPathEnds[b].push_back(a);
+                for (int p=0;p<2;p++) addPathScores[p][a][b]=addPathScores[p][b][a]=addPathPotential(g,p,a,b);
+            }
         makeVars();
         seedCampaigns();
 
@@ -481,6 +668,8 @@ struct Bot : BotBase {
         responses.push_back(growth::growthTasks(growState,1,growthModel,turnNo,turnNo==1));
         vector<Game::Task> topReply=topModel.plan(g,1,turnNo,max(1,PREDICT_EVALS),rng);
         responses.push_back(std::move(topReply));
+        vector<Game::Task> pathReply=bestPathReply();
+        if (!pathReply.empty()) responses.push_back(std::move(pathReply));
 
         Budget budget;
         double speed=max(1,SPEEDUP);

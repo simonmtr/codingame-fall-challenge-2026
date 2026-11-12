@@ -2,6 +2,7 @@
 """Where are triangles and units over the game? Replays ladder battles exactly (both seats from the log) and averages,
 for won and lost games, the triangles and units each side holds on its own half and on the opponent's half.
 Usage: tools/side_stats.py <battle list json> [turns...]"""
+
 import json, os, re, subprocess, sys, tempfile
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,7 +21,9 @@ for b in battles:
     subprocess.run([os.path.join(root, 'tools/replay_extract.py'), log, d], capture_output=True, check=True)
     env = dict(os.environ, MAPFILE=f'{d}/map.txt', SIDESTATS='1', SIM_JOBS='1')
     seat = lambda p: f'env REPLAY_CMDS={d}/cmds{p}.txt {root}/sim/replay_bot'
-    err = subprocess.run([os.path.join(root, 'sim/sim'), seat(0), seat(1), '1'], env=env, capture_output=True, text=True).stderr
+    err = subprocess.run(
+        [os.path.join(root, 'sim/sim'), seat(0), seat(1), '1'], env=env, capture_output=True, text=True
+    ).stderr
     rows = {}
     for line in err.splitlines():
         if line.startswith('side '):
@@ -36,12 +39,22 @@ for b in battles:
         else:  # my half is half 1
             r = (tr11, tr10, tr01, tr00, un11, un10, un01, un00)
         agg[b['my_position'] == 0][t].append(r)
-labels = ['my tris on my half', 'my tris on their half', 'their tris on my half', 'their tris on their half',
-          'my units on my half', 'my units on their half', 'their units on my half', 'their units on their half']
+labels = [
+    'my tris on my half',
+    'my tris on their half',
+    'their tris on my half',
+    'their tris on their half',
+    'my units on my half',
+    'my units on their half',
+    'their units on my half',
+    'their units on their half',
+]
 for won in (True, False):
     print(('WON' if won else 'LOST') + ' games:')
     print('  turn ' + ' | '.join(f'{l}' for l in labels))
     for t in turns:
         rs = agg[won][t]
         if rs:
-            print(f'  {t:>4} ({len(rs):>2}) ' + ' | '.join(f'{sum(r[i] for r in rs) / len(rs):>5.1f}' for i in range(8)))
+            print(
+                f'  {t:>4} ({len(rs):>2}) ' + ' | '.join(f'{sum(r[i] for r in rs) / len(rs):>5.1f}' for i in range(8))
+            )

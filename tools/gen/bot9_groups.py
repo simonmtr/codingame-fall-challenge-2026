@@ -50,33 +50,47 @@ GEN_GROUPS = r'''            auto genGroups = [&]() {
 
 GROUPS_REP = [
     ('    double W_CONTEST = 0;\n', '    double W_CONTEST = 0;\n    int GROUPS = 0, GROUP_MAX = 4;\n'),
-    ('            auto genMacros = [&]() {\n                vector<vector<pair<int, int>>> all;\n',
-     GEN_GROUPS + '            auto genMacros = [&]() {\n                vector<vector<pair<int, int>>> all;\n'
-     '                if (GROUPS) all = genGroups();\n'),
-    ('                if (KILLS) all = genKills();\n',
-     '                if (KILLS) { auto k = genKills(); all.insert(all.end(), k.begin(), k.end()); }\n'),
+    (
+        '            auto genMacros = [&]() {\n                vector<vector<pair<int, int>>> all;\n',
+        GEN_GROUPS + '            auto genMacros = [&]() {\n                vector<vector<pair<int, int>>> all;\n'
+        '                if (GROUPS) all = genGroups();\n',
+    ),
+    (
+        '                if (KILLS) all = genKills();\n',
+        '                if (KILLS) { auto k = genKills(); all.insert(all.end(), k.begin(), k.end()); }\n',
+    ),
     ('            if (KILLS || DEFENCE) {\n', '            if (KILLS || DEFENCE || GROUPS) {\n'),
-    ('                    if ((KILLS || DEFENCE) && rng() % 2) macros = genMacros();',
-     '                    if ((KILLS || DEFENCE || GROUPS) && rng() % 2) macros = genMacros();'),
+    (
+        '                    if ((KILLS || DEFENCE) && rng() % 2) macros = genMacros();',
+        '                    if ((KILLS || DEFENCE || GROUPS) && rng() % 2) macros = genMacros();',
+    ),
 ]
 
 # PATH_FIX (from the addpath agent): the slow evaluate skipped the W_BLOCKED penalty whenever a path command changed the
 # triangle list, a hidden bonus for every path; match the blocked triangles by corners instead. 0 = off (v6).
 GROUPS_REP += [
     ('    int GROUPS = 0, GROUP_MAX = 4;\n', '    int GROUPS = 0, GROUP_MAX = 4, PATH_FIX = 0;\n'),
-    ('            for (size_t i = 0; i < g.tri.size(); i++) if (wasBlocked[i] && g.tri[i].owner == -1 && !g.tri[i].can[0]) v -= wBlocked;\n'
-     '        for (auto &t : g.tri) {\n',
-     '            for (size_t i = 0; i < g.tri.size(); i++) if (wasBlocked[i] && g.tri[i].owner == -1 && !g.tri[i].can[0]) v -= wBlocked;\n'
-     '        if (PATH_FIX && wBlocked > 0 && g.tri.size() != wasBlocked.size())\n'
-     '            for (size_t i = 0; i < base.tri.size(); i++) if (wasBlocked[i]) {\n'
-     '                auto &o = base.tri[i];\n'
-     '                for (auto &t : g.tri) if (o.a == t.a && o.b == t.b && o.c == t.c) { if (t.owner == -1 && !t.can[0]) v -= wBlocked; break; }\n'
-     '            }\n'
-     '        for (auto &t : g.tri) {\n'),
+    (
+        '            for (size_t i = 0; i < g.tri.size(); i++) if (wasBlocked[i] && g.tri[i].owner == -1 && !g.tri[i].can[0]) v -= wBlocked;\n'
+        '        for (auto &t : g.tri) {\n',
+        '            for (size_t i = 0; i < g.tri.size(); i++) if (wasBlocked[i] && g.tri[i].owner == -1 && !g.tri[i].can[0]) v -= wBlocked;\n'
+        '        if (PATH_FIX && wBlocked > 0 && g.tri.size() != wasBlocked.size())\n'
+        '            for (size_t i = 0; i < base.tri.size(); i++) if (wasBlocked[i]) {\n'
+        '                auto &o = base.tri[i];\n'
+        '                for (auto &t : g.tri) if (o.a == t.a && o.b == t.b && o.c == t.c) { if (t.owner == -1 && !t.can[0]) v -= wBlocked; break; }\n'
+        '            }\n'
+        '        for (auto &t : g.tri) {\n',
+    ),
 ]
 
 # FIRST_MS: first-turn search time online (limit 1000 ms); bot9's own default stays 500 (v5r unchanged), v6 sets it.
 GROUPS_REP += [
-    ('    int GROUPS = 0, GROUP_MAX = 4, PATH_FIX = 0;\n', '    int GROUPS = 0, GROUP_MAX = 4, PATH_FIX = 0;\n    double FIRST_MS = 500;\n'),
-    ('            double budget = (turn == 1 ? 500 : BUDGET_MS)', '            double budget = (turn == 1 ? FIRST_MS : BUDGET_MS)'),
+    (
+        '    int GROUPS = 0, GROUP_MAX = 4, PATH_FIX = 0;\n',
+        '    int GROUPS = 0, GROUP_MAX = 4, PATH_FIX = 0;\n    double FIRST_MS = 500;\n',
+    ),
+    (
+        '            double budget = (turn == 1 ? 500 : BUDGET_MS)',
+        '            double budget = (turn == 1 ? FIRST_MS : BUDGET_MS)',
+    ),
 ]

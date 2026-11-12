@@ -1,6 +1,6 @@
 // Fall Challenge 2026 (TryAngle Catch) - v2: hill-climbing over one-turn action sets, scored by simulating the turn with the engine.
 // Build the single-file submission with ./build.sh (inlines sim/engine.h).
-#include "sim/engine.h"
+#include "../sim/engine.h"
 #include <chrono>
 #include <iostream>
 

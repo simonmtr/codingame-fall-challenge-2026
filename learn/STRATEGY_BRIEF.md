@@ -3,7 +3,7 @@
 Model and effort: `~/code/dotfiles/claude/context/models.csv` row `task.codingame-strategy`.
 
 Project: CodinGame Fall Challenge 2026, TryAngle Catch, Gold league (paths allowed, nobody uses them), contest ends
-2026-11-09 09:00 UTC. Repo `~/code/cg-fall-challenge-2026` (R below). Read `R/LEARNINGS.md` first, all of it.
+2026-11-09 09:00 UTC. Repo `~/code/cg-fall-challenge-2026` (R below). Read `R/docs/LEARNINGS.md` first, all of it.
 
 ## The gap to close
 Top Gold players have ~11 units at turn 5, 26 at t10, 36 at t15; we have 9 / 18 / 23. Their spawn rate stays at 3–4 per
@@ -17,7 +17,7 @@ houses by majority at contact. The first 15 turns decide most games.
 + one-turn coordinate-descent search over per-unit and per-triangle variables with a fast bit-mask simulator; it keeps
 the growth plan unless the search gains `MARGIN`. Params `B9_*` (see v6.cpp). Arena/batch speed: SPEEDUP 7, CPU clock.
 
-## State after the first agent round (read LEARNINGS.md sections 6-7 and learn/strategies_log.md)
+## State after the first agent round (read docs/LEARNINGS.md sections 6-7 and learn/strategies_log.md)
 - Baseline to beat: `v6:B9_W_STACK=-1,OPEN=1,B9_PATHS=0` (live stack bonus + turn-1 opening plan + no path options).
   Judge under time budgets like the arena: batch `--iters 0` with SPEEDUP 7 (CPU clock), not only fixed `--iters`.
 - The map is point-mirrored: house `i` ↔ `i^1` (`Game::mirror`), paths and starting units mirrored too.

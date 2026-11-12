@@ -8,11 +8,11 @@ the arena (http://127.0.0.1:8787) as <prefix>-r<round>, so it gets rated there t
 
 Usage: tools/flag_search.py [--bot v3] [--games 200] [--iters 50] [--threads 6] [--min-win 0.56] [--rounds 8]
 Log: learn/flag_search.log, one JSON line per round in learn/journal.jsonl."""
+
 import argparse, datetime, json, os, re, subprocess, sys, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NEW = 'THIN SPREAD SPAWN_FRONT RUSH HOLD ENDGAME DOMINATE CONTEST STEAL SNIPE GUARD_ATTACK SAFE BLOCK PATH_ADD PATH_CUT'.split()
-
 
 
 PAUSE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'arena/data/PAUSED')
@@ -21,8 +21,10 @@ PAUSE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file
 def wait_if_paused():
     """The arena dashboard's Pause button creates arena/data/PAUSED; wait while it exists."""
     import time as _t
+
     while os.path.exists(PAUSE_FILE):
         _t.sleep(5)
+
 
 def log(msg):
     line = f'{datetime.datetime.now():%H:%M:%S} {msg}'
@@ -53,9 +55,25 @@ def run_round(bot, cur, cands, a, rnd):
     with open(mfile, 'w') as f:
         for name, cfg in cands:
             f.write(f'{spec(bot, cfg)} {spec(bot, cur)} {a.games}\n')
-    out = subprocess.run([os.path.join(ROOT, 'batch/batch'), '--matchups', mfile, '--iters', str(a.iters), '--threads', str(a.threads),
-                          '--seed', str(1000 * rnd + 1), '--quiet', '--out', os.path.join(ROOT, f'batch/out/flag_search_r{rnd}.tsv')],
-                         capture_output=True, text=True, cwd=ROOT)
+    out = subprocess.run(
+        [
+            os.path.join(ROOT, 'batch/batch'),
+            '--matchups',
+            mfile,
+            '--iters',
+            str(a.iters),
+            '--threads',
+            str(a.threads),
+            '--seed',
+            str(1000 * rnd + 1),
+            '--quiet',
+            '--out',
+            os.path.join(ROOT, f'batch/out/flag_search_r{rnd}.tsv'),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
     res = {}
     for line in out.stdout.split('\n'):
         m = re.match(r'(\S+) vs (\S+): (\d+) games, A wins (\d+), draws (\d+), losses (\d+)', line)
@@ -67,7 +85,9 @@ def run_round(bot, cur, cands, a, rnd):
 
 def register(name, bot, cur, note):
     params = ' '.join(f'{k}={v}' for k, v in sorted(cur.items()))
-    data = urllib.parse.urlencode({'action': 'add', 'name': name, 'source': f'bots/{bot}.cpp', 'params': params, 'note': note}).encode()
+    data = urllib.parse.urlencode(
+        {'action': 'add', 'name': name, 'source': f'bots/{bot}.cpp', 'params': params, 'note': note}
+    ).encode()
     try:
         print(urllib.request.urlopen('http://127.0.0.1:8787/api/strategy', data, timeout=10).read().decode())
     except Exception as e:
@@ -94,7 +114,8 @@ def main():
             eff = cur.get(f, defaults[f])
             cfg = dict(cur)
             cfg[f] = 1 - eff
-            if cfg[f] == defaults[f]: del cfg[f]
+            if cfg[f] == defaults[f]:
+                del cfg[f]
             cands.append((f'{f}={1 - eff}', cfg))
         wait_if_paused()
         res = sorted(run_round(a.bot, cur, cands, a, rnd), key=lambda x: -x[2])
@@ -102,14 +123,24 @@ def main():
         name, cfg, w = res[0]
         if w < a.min_win:
             log(f'round {rnd}: no toggle reaches {a.min_win:.0%} (best {name} {w:.0%}); final {spec(a.bot, cur)}')
-            journal(kind='experiment', title=f'flag search finished after {rnd - 1} changes', detail=spec(a.bot, cur),
-                    result=f'best remaining toggle {name} {w:.0%}', strategies=[f'{a.prefix}-r{rnd - 1}'] if rnd > 1 else [])
+            journal(
+                kind='experiment',
+                title=f'flag search finished after {rnd - 1} changes',
+                detail=spec(a.bot, cur),
+                result=f'best remaining toggle {name} {w:.0%}',
+                strategies=[f'{a.prefix}-r{rnd - 1}'] if rnd > 1 else [],
+            )
             return
         cur = cfg
         sname = f'{a.prefix}-r{rnd}'
         log(f'round {rnd}: keep {name} ({w:.0%} vs previous) -> {sname}')
-        journal(kind='experiment', title=f'flag search round {rnd}: {name}', detail=spec(a.bot, cur),
-                result=f'{w:.0%} of {a.games} games vs round {rnd - 1}', strategies=[sname])
+        journal(
+            kind='experiment',
+            title=f'flag search round {rnd}: {name}',
+            detail=spec(a.bot, cur),
+            result=f'{w:.0%} of {a.games} games vs round {rnd - 1}',
+            strategies=[sname],
+        )
         register(sname, a.bot, cur, f'flag search round {rnd}: {name}, {w:.0%} vs previous')
     log(f'stopped after {a.rounds} rounds; final {spec(a.bot, cur)}')
 

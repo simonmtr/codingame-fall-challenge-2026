@@ -7,16 +7,16 @@ You are one run of a periodic analyst for our CodinGame Fall Challenge 2026 bot 
 `topgames/` (format: `topgames/FORMAT.md`). Your job: learn from new games and make **one** concrete improvement step.
 
 ## Read first
-1. `LEARNINGS.md` (what worked, what failed, top-player scan), and the last entries of `learn/analyst_log.md`.
+1. `docs/LEARNINGS.md` (what worked, what failed, top-player scan), and the last entries of `learn/analyst_log.md`.
 2. New games since the last run: rows of `topgames/index.tsv` after the game id the log's last entry names.
 
 ## Each run
 1. Analyse the new games (tools: `learn/replay` prints per-turn units/triangles/houses/stack sizes per player from
    `python3 -I learn/topjson.py <game.json>`; run it with `LEAGUE=3`; `learn/events` lists spawns/kills).
    Compare top players (rank ≤ 50) with us (`"me": true`): growth by turn, spawns per turn, stack sizes, where and how
-   they kill, paths, openings. Look for something not already in `LEARNINGS.md`.
+   they kill, paths, openings. Look for something not already in `docs/LEARNINGS.md`.
    Also: **our live losses.** The current submission's ranking games are all saved (source `battle`, our player
-   `"me": true`, submission = newest `submitted_<id>_<name>.cpp`). Classify every new loss by cause: out-grown (fewer
+   `"me": true`, submission = newest `versions/submitted_<id>_<name>.cpp`). Classify every new loss by cause: out-grown (fewer
    units by t10), surrounded (our units killed by surrounds, `learn/events`), dominated (80% triangles), timeout/crash
    (score -1 before turn 200 with units left), other. Keep a running count per cause in the log and name the most
    common cause with 1-2 example game ids and the turn where it went wrong.
@@ -32,11 +32,11 @@ You are one run of a periodic analyst for our CodinGame Fall Challenge 2026 bot 
       --data-urlencode params='B9_...=...' --data-urlencode note='<why>' localhost:8787/api/strategy`.
       Retire a variant you added earlier if it is clearly worse (action=retire).
 3. Append an entry to `learn/analyst_log.md`: time (UTC), last game id analysed, findings (numbers), the step taken and
-   its measured result, and the next idea. Add durable findings to section 6 of `LEARNINGS.md` (short, numbered).
+   its measured result, and the next idea. Add durable findings to section 6 of `docs/LEARNINGS.md` (short, numbered).
 
 ## Rules
 - Do not edit `bots/bot9.h` (generated), `bots/v6.cpp`, `bots/growth.h`, `tools/gen/`, `arena/` code: the main session
-  works there. You may edit `bots/top.cpp`, `bots/topstyle.h`, `learn/`, `LEARNINGS.md`.
+  works there. You may edit `bots/top.cpp`, `bots/topstyle.h`, `learn/`, `docs/LEARNINGS.md`.
 - Laptop heat: never change the arena's jobs; batch runs at most `--threads 4` and under 3 minutes.
 - Never submit to CodinGame, never print `~/.config/codingame/token`, never commit.
 - Finish within ~8 minutes. Report in 5 lines or less: findings, step taken, result.

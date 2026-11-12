@@ -1,7 +1,7 @@
 // bot5: bot4 with a faster turn and the freed time used for more search. bot4: bot3's plan as the starting point, improved by local search that simulates the turn with the engine
 // (real house ownership, surround kills, captures) against a predicted opponent move (bot3's logic from their side).
 // With SEARCH=0 it plays exactly like bot3. Build the single-file submission with tools/inline.py.
-#include "sim/engine.h"
+#include "../sim/engine.h"
 #define BOT3_NO_MAIN
 #include "bot3.cpp"
 #include <array>

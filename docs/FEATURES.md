@@ -2,7 +2,7 @@
 
 New bots start from `bot_v2.cpp`. Every following bot is named after the feature it adds:
 `bot_v2_<feature>.cpp`, then `bot_v2_<feature>_<feature>.cpp`, and so on, so the file name says what it contains.
-This table maps every bot file to its features; add a row for each new bot.
+This table maps every bot file (all in `versions/`) to its features.
 
 | File | Based on | Features |
 |---|---|---|

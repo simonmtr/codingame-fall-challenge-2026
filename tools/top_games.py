@@ -11,6 +11,7 @@ submissions) where an opponent is in the top N or ranked above us -> topgames/ga
 have no saved test game in the last 24 h. Saved games are never fetched again. Appends topgames/index.tsv and
 topgames/poll.log. Never submits code. Format: topgames/FORMAT.md. Standard library only.
 """
+
 import argparse
 import datetime
 import glob
@@ -106,11 +107,16 @@ class Api:
         time.sleep(max(0.0, MIN_INTERVAL - (time.time() - self.last)))
         data = json.dumps(body).encode() if body is not None else None
         for attempt in range(MAX_RETRIES_429 + 1):
-            req = urllib.request.Request(url, data=data, method=method, headers={
-                'Authorization': 'Bearer ' + self.token,
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-            })
+            req = urllib.request.Request(
+                url,
+                data=data,
+                method=method,
+                headers={
+                    'Authorization': 'Bearer ' + self.token,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+            )
             self.requests += 1
             self.last = time.time()
             try:
@@ -137,8 +143,9 @@ def leaderboard(api, top):
     rows, me, want = [], None, top
     while len(rows) < want and len(rows) < 1000:
         limit = min(100, want - len(rows))
-        _, data = api.request('GET', f'/challenges/{CHALLENGE}/leaderboard',
-                              query={'offset': len(rows), 'limit': limit})
+        _, data = api.request(
+            'GET', f'/challenges/{CHALLENGE}/leaderboard', query={'offset': len(rows), 'limit': limit}
+        )
         page = data.get('rows', [])
         me = data.get('me') or me
         rows += page
@@ -151,12 +158,36 @@ def leaderboard(api, top):
 
 def save_leaderboard(rows, top, fetched):
     head = 'rank\tnickname\tleague\tscore\tlanguage\tagent_id\tfetched_at\n'
-    body = ''.join('\t'.join(cell(x) for x in [r.get('rank'), r.get('nickname'), r.get('league'), r.get('score'),
-                                                 r.get('language'), r.get('agent_id'), fetched]) + '\n'
-                   for r in rows[:top])
+    body = ''.join(
+        '\t'.join(
+            cell(x)
+            for x in [
+                r.get('rank'),
+                r.get('nickname'),
+                r.get('league'),
+                r.get('score'),
+                r.get('language'),
+                r.get('agent_id'),
+                fetched,
+            ]
+        )
+        + '\n'
+        for r in rows[:top]
+    )
     write_atomic(os.path.join(OUT, 'top.tsv'), head + body)
-    snap = {'t': fetched, 'rows': [{'rank': r.get('rank'), 'nickname': r.get('nickname'), 'league': r.get('league'),
-                                    'score': r.get('score'), 'agent_id': r.get('agent_id')} for r in rows[:top]]}
+    snap = {
+        't': fetched,
+        'rows': [
+            {
+                'rank': r.get('rank'),
+                'nickname': r.get('nickname'),
+                'league': r.get('league'),
+                'score': r.get('score'),
+                'agent_id': r.get('agent_id'),
+            }
+            for r in rows[:top]
+        ],
+    }
     append(os.path.join(OUT, 'leaderboard.jsonl'), json.dumps(snap, separators=(',', ':')) + '\n')
 
 
@@ -198,8 +229,7 @@ def build_game(game_id, source, log, league, rank_of, my_rank, fetched):
     for a in agents:
         aid, me = a.get('agent_id'), bool(a.get('me'))
         rank = my_rank if me and my_rank is not None else rank_of.get(aid, a.get('rank'))
-        players.append({'index': a.get('index'), 'nickname': a.get('name'), 'agent_id': aid,
-                        'rank': rank, 'me': me})
+        players.append({'index': a.get('index'), 'nickname': a.get('name'), 'agent_id': aid, 'rank': rank, 'me': me})
     scores = [num(x) for x in log.get('scores') or []] or None
     ranking = log.get('ranking') or []
     if scores and len(scores) >= 2 and scores[0] == scores[1]:
@@ -211,8 +241,14 @@ def build_game(game_id, source, log, league, rank_of, my_rank, fetched):
     for k, v in re.findall(r'^(nodes|edges|units)=(\S*)', opts, re.M):
         map_[k] = v
     return {
-        'game_id': game_id, 'source': source, 'fetched_at': fetched, 'league': league,
-        'players': players, 'scores': scores, 'winner': winner, 'map': map_,
+        'game_id': game_id,
+        'source': source,
+        'fetched_at': fetched,
+        'league': league,
+        'players': players,
+        'scores': scores,
+        'winner': winner,
+        'map': map_,
         'turns': turns_of(log, len(agents)),
     }
 
@@ -230,10 +266,27 @@ def save_game(game):
     s = game['scores'] or [None, None]
     if not os.path.exists(os.path.join(OUT, 'index.tsv')):
         append(os.path.join(OUT, 'index.tsv'), INDEX_HEADER)
-    append(os.path.join(OUT, 'index.tsv'), '\t'.join(cell(x) for x in [
-        game['game_id'], game['source'], game['fetched_at'], game['league'],
-        p[0]['nickname'], p[0]['rank'], p[1]['nickname'], p[1]['rank'],
-        s[0], s[1], game['winner'], len(game['turns'])]) + '\n')
+    append(
+        os.path.join(OUT, 'index.tsv'),
+        '\t'.join(
+            cell(x)
+            for x in [
+                game['game_id'],
+                game['source'],
+                game['fetched_at'],
+                game['league'],
+                p[0]['nickname'],
+                p[0]['rank'],
+                p[1]['nickname'],
+                p[1]['rank'],
+                s[0],
+                s[1],
+                game['winner'],
+                len(game['turns']),
+            ]
+        )
+        + '\n',
+    )
     return True
 
 
@@ -254,8 +307,9 @@ def recent_test_agents():
 def run_test(api, code, language, opponent_id):
     """Start one test game against opponent_id and wait for it. Returns (log, None) or (None, reason)."""
     body = {'language': language, 'code': code, 'opponents': [opponent_id], 'show_in_ide': False}
-    _, data = api.request('POST', f'/challenges/{CHALLENGE}/test-games', body=body,
-                          query={'wait': 30, 'format': 'json'})
+    _, data = api.request(
+        'POST', f'/challenges/{CHALLENGE}/test-games', body=body, query={'wait': 30, 'format': 'json'}
+    )
     tid = data.get('test_game_id')
     rounds = 0
     while data.get('status') == 'running' and rounds < TEST_POLLS:
@@ -269,15 +323,16 @@ def run_test(api, code, language, opponent_id):
     return log, None
 
 
-
 PAUSE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'arena/data/PAUSED')
 
 
 def wait_if_paused():
     """The arena dashboard's Pause button creates arena/data/PAUSED; wait while it exists."""
     import time as _t
+
     while os.path.exists(PAUSE_FILE):
         _t.sleep(5)
+
 
 def poll(args):
     wait_if_paused()
@@ -309,7 +364,7 @@ def poll(args):
         _, subs = api.request('GET', f'/challenges/{CHALLENGE}/submissions')
         sub_list = subs.get('submissions', [])
         cur = next((s for s in sub_list if s.get('current')), sub_list[0] if sub_list else None)
-        chosen = [cur] + [s for s in sub_list if s is not cur][:max(0, args.submissions - 1)] if cur else []
+        chosen = [cur] + [s for s in sub_list if s is not cur][: max(0, args.submissions - 1)] if cur else []
     except ApiError as e:
         errors.append(f'submissions: {e}')
         chosen = []
@@ -322,11 +377,13 @@ def poll(args):
                 if not b.get('done') or b['game_id'] in saved or b['game_id'] in candidates:
                     continue
                 # current submission: every ranking game (its losses show the live bot's mistakes); older ones: strong opponents only
-                if (args.all_current and s is cur) or any(relevant(p.get('agent_id')) for p in b.get('players', []) if not p.get('me')):
+                if (args.all_current and s is cur) or any(
+                    relevant(p.get('agent_id')) for p in b.get('players', []) if not p.get('me')
+                ):
                     candidates.append(b['game_id'])
         except ApiError as e:
             errors.append(f'battles {s.get("submission_id")}: {e}')
-    for gid in candidates[:args.max_fetch]:
+    for gid in candidates[: args.max_fetch]:
         try:
             _, log = api.request('GET', f'/games/{gid}', query={'format': 'json'})
             if save_game(build_game(gid, 'battle', log, league, rank_of, my_rank, fetched)):
@@ -340,14 +397,20 @@ def poll(args):
         try:
             _, opp_data = api.request('GET', f'/challenges/{CHALLENGE}/opponents')
             recent = recent_test_agents()
-            opps = [o for o in opp_data.get('opponents', [])
-                    if o.get('agent_id') is not None and not o.get('boss') and not o.get('me')
-                    and o['agent_id'] not in recent and o['agent_id'] != my_agent]
+            opps = [
+                o
+                for o in opp_data.get('opponents', [])
+                if o.get('agent_id') is not None
+                and not o.get('boss')
+                and not o.get('me')
+                and o['agent_id'] not in recent
+                and o['agent_id'] != my_agent
+            ]
             opps.sort(key=lambda o: (o.get('rank') is None, o.get('rank') or 0))
             if opps:
                 _, sub = api.request('GET', f'/challenges/{CHALLENGE}/submissions/{cur["submission_id"]}')
                 done = 0
-                for o in opps[:args.test_per_poll + 4]:  # a few spares for opponents the API refuses
+                for o in opps[: args.test_per_poll + 4]:  # a few spares for opponents the API refuses
                     if done >= args.test_per_poll:
                         break
                     try:
@@ -371,8 +434,10 @@ def poll(args):
             errors.append(f'tests: {e}')
 
     secs = time.time() - started
-    line = (f'poll battle_new={stats["battle"]} test_new={stats["test"]} requests={api.requests} '
-            f'seconds={secs:.0f} errors={len(errors)}')
+    line = (
+        f'poll battle_new={stats["battle"]} test_new={stats["test"]} requests={api.requests} '
+        f'seconds={secs:.0f} errors={len(errors)}'
+    )
     for err in errors:
         line += f'\n    error: {err}'
     log_line(line)
@@ -390,7 +455,9 @@ def main():
     ap.add_argument('--test-per-poll', type=int, default=4, help='test games per poll, 0 disables (default 4)')
     ap.add_argument('--submissions', type=int, default=3, help='our current and previous submissions (default 3)')
     ap.add_argument('--battle-pages', type=int, default=3, help='battle pages of 100 per submission (default 3)')
-    ap.add_argument('--all-current', type=int, default=1, help='save every ranking game of the current submission (default 1)')
+    ap.add_argument(
+        '--all-current', type=int, default=1, help='save every ranking game of the current submission (default 1)'
+    )
     ap.add_argument('--max-fetch', type=int, default=40, help='game logs fetched per poll (default 40)')
     args = ap.parse_args()
     if args.once:

@@ -9,8 +9,9 @@ Gates for every ship: >= MIN_GAMES rated games, 0 crashes, the live submission f
 progress) and was shipped >= MIN_GAP_MIN ago, smoke game in the ship flow passes. LEARN ships stop at LEARN_UNTIL,
 GOOD ships at GOOD_UNTIL (contest end 2026-11-09 09:00 UTC; the last submission needs hours of ranking games).
 Kill switch: the file arena/data/NO_AUTOSHIP. Log: arena/autoship.log. Uses the arena's ship flow (prepare + confirm),
-which saves submitted_<id>_<name>.cpp and the RESULTS.md row. Never prints the token.
+which saves versions/submitted_<id>_<name>.cpp and the docs/RESULTS.md row. Never prints the token.
 """
+
 import datetime, json, math, os, sys, time, urllib.parse, urllib.request
 
 A = 'http://127.0.0.1:8787'
@@ -59,8 +60,17 @@ def main():
     live_ship = next((s for s in ships if str(s['id']) == str(lad.get('submission_id'))), None)
     rows = [r for r in rt['rows'] if r['ok'] and not r['retired'] and r['g'] > 0]
     by = {r['name']: r for r in rows}
-    cands = sorted([r for r in rows if r['g'] >= MIN_GAMES and not r.get('crashes') and r['source'].endswith('.cpp')
-                    and not r['source'].startswith('submitted_')], key=lambda r: -r['elo'])
+    cands = sorted(
+        [
+            r
+            for r in rows
+            if r['g'] >= MIN_GAMES
+            and not r.get('crashes')
+            and r['source'].endswith('.cpp')
+            and not r['source'].startswith(('submitted_', 'versions/'))
+        ],
+        key=lambda r: -r['elo'],
+    )
     if not cands:
         return
     live = by.get(live_ship['name']) if live_ship else None
@@ -68,19 +78,35 @@ def main():
     shipped_params = {(s['name']) for s in ships}
     pick, why = None, ''
     if live and leader['name'] != live['name'] and z(leader, live) >= 2:
-        pick, why = leader, f"GOOD: {leader['name']} {leader['elo']:.0f} beats live {live['name']} {live['elo']:.0f} (z {z(leader, live):.1f})"
+        pick, why = (
+            leader,
+            f"GOOD: {leader['name']} {leader['elo']:.0f} beats live {live['name']} {live['elo']:.0f} (z {z(leader, live):.1f})",
+        )
     elif not live and len(rows) > 1:
         second = sorted(rows, key=lambda r: -r['elo'])[1]
         if z(leader, second) >= 2:
-            pick, why = leader, f"GOOD: leader {leader['name']} beats #2 {second['name']} (z {z(leader, second):.1f}), live strategy not in the pool"
+            pick, why = (
+                leader,
+                f"GOOD: leader {leader['name']} beats #2 {second['name']} (z {z(leader, second):.1f}), live strategy not in the pool",
+            )
     if not pick and live and now < LEARN_UNTIL:
         day = time.time() - 86400
-        learn_today = sum(1 for l in open(LOG).read().splitlines() if ' SHIPPED LEARN' in l and
-                          time.mktime(time.strptime(l[:19], '%Y-%m-%d %H:%M:%S')) > day) if os.path.exists(LOG) else 0
+        learn_today = (
+            sum(
+                1
+                for l in open(LOG).read().splitlines()
+                if ' SHIPPED LEARN' in l and time.mktime(time.strptime(l[:19], '%Y-%m-%d %H:%M:%S')) > day
+            )
+            if os.path.exists(LOG)
+            else 0
+        )
         if learn_today < LEARN_PER_DAY:
             for r in cands[:3]:
                 if r['name'] not in shipped_params and r['name'] != live['name'] and z(r, live) > -1:
-                    pick, why = r, f"LEARN: {r['name']} {r['elo']:.0f} (never shipped, z {z(r, live):.1f} vs live {live['name']})"
+                    pick, why = (
+                        r,
+                        f"LEARN: {r['name']} {r['elo']:.0f} (never shipped, z {z(r, live):.1f} vs live {live['name']})",
+                    )
                     break
     if not pick:
         return
@@ -96,8 +122,10 @@ def main():
         log(f"FAILED {pick['name']}: {res['error']}")
         return
     kind = why.split(':')[0]
-    log(f"SHIPPED {kind} {pick['name']} as {res.get('submission_id')} ({prep.get('bytes')} bytes, smoke max "
-        f"{prep['smoke'].get('maxMs', 0):.1f} ms) - {why}")
+    log(
+        f"SHIPPED {kind} {pick['name']} as {res.get('submission_id')} ({prep.get('bytes')} bytes, smoke max "
+        f"{prep['smoke'].get('maxMs', 0):.1f} ms) - {why}"
+    )
 
 
 if __name__ == '__main__':

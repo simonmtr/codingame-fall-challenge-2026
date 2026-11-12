@@ -9,24 +9,24 @@ Rank and score are read at 100% of the ranking games; later ranks drift as other
 | Submission | Date (UTC) | Bot | Code | Final league rank | Score | Battles won |
 |---|---|---|---|---|---|---|
 | 41626742 | 2026-11-03 | bot3: Bronze boss logic, attacks only above 40 units at 8+ enemies | not saved | Bronze: promoted to Silver; Silver 270/487 | | Bronze: 70/100 |
-| 41626970 | 2026-11-03 | bot3: up to 3 attacks per turn at 5+ enemies, no `ADD_PATH` | `submissions_v1_attack.cpp` | Silver 264/492 | | |
-| 41627136 | 2026-11-03 | bot3 + SAFE (re-route units about to be surrounded) | `candidate_safe.cpp` | Silver 275/509 | 20.39 | |
-| 41627921 | 2026-11-03 | bot4: bot3 plan + engine search (MARGIN=2), goal-driven idle units, O3 pragma | `submitted_41627921_bot4.cpp` | Silver 209/519 | 26.00 | 37/63 (59%) |
-| 41628214 | 2026-11-03 | bot5: bot4 + fast turn simulation (6x) + iterated local search (18x evaluations) | `submitted_41628214_bot5.cpp` | Silver 214/530 | 26.51 | 36/67 (54%) |
-| 41628406 | 2026-11-03 | bot6: bot5 + formation movement (hold houses with few units) | `submitted_41628406_bot6.cpp` | replaced at 56%: Silver 244/535 | 24.15 | 23/35 (66%) |
-| 41628455 | 2026-11-03 | bot7: bot5 + kill moves (group moves that surround enemy stacks) | `submitted_41628455_bot7.cpp` | Silver 229/538 | 25.78 | 41/67 (61%) |
-| 41628562 | 2026-11-03 | bot8: bot7 + defence (threat penalty, escape and reinforcement moves) + endgame unit weights | `submitted_41628562_bot8.cpp` | Silver 232/539 | 26.00 | 36/68 (53%) |
-| 41628714 | 2026-11-03 | bot9: bot8 + growth (spawn toward the next capture, several complete captures planned at once) | `submitted_41628714_bot9.cpp` | Silver 226/542 | 26.61 | 40/68 (59%) |
-| 41628885 | 2026-11-03 | bot_v2_bossplan_refine_macros: 3-turn tree over whole-army plans (incl. bot9 base plan), plan refined unit by unit with triangle actions, kill/defence group moves and kicks | `submitted_41628885_bot_v2_bossplan_refine_macros.cpp` | Silver 256/650 | 27.17 | 114/260 (44%) |
-| 41637151 | 2026-11-04 | ref-ladder: arena strategy (submitted_41628885_bot_v2_bossplan_refine_macros.cpp) | `submitted_41637151_ref-ladder.cpp` | ranking | | |
-| 41637473 | 2026-11-04 | v4r: arena strategy (bots/v4r.cpp) | `submitted_41637473_v4r.cpp` | ranking | | |
-| 41637745 | 2026-11-04 | v4r-blocked8: arena strategy (bots/v4r.cpp, B9_W_BLOCKED=8) | `submitted_41637745_v4r-blocked8.cpp` | ranking | | |
-| 41637835 | 2026-11-04 | v4r-blocked8: arena strategy (bots/v4r.cpp, B9_W_BLOCKED=8) | `submitted_41637835_v4r-blocked8.cpp` | ranking | | |
-| 41637836 | 2026-11-04 | v4r-blocked8-mixtop: arena strategy (bots/v4r.cpp, B9_OPP_MIX=5 B9_W_BLOCKED=8) | `submitted_41637836_v4r-blocked8-mixtop.cpp` | ranking | | |
-| 41638141 | 2026-11-04 | v4r-blocked8-mixtop: arena strategy (bots/v4r.cpp, B9_OPP_MIX=5 B9_W_BLOCKED=8) | `submitted_41638141_v4r-blocked8-mixtop.cpp` | ranking | | |
-| 41644949 | 2026-11-05 | v6-stack1: arena strategy (bots/v6.cpp, B9_W_STACK=-1) | `submitted_41644949_v6-stack1.cpp` | ranking | | |
-| 41645287 | 2026-11-05 | v6-stack1-open-nopath: arena strategy (bots/v6.cpp, B9_PATHS=0 B9_W_STACK=-1 OPEN=1) | `submitted_41645287_v6-stack1-open-nopath.cpp` | ranking | | |
-| 41645398 | 2026-11-05 | v6-open-nopath-tri14-unit16: arena strategy (bots/frozen/v6-r1.cpp, B9_PATHS=0 B9_W_STACK=-1 B9_W_TRI=14 B9_W_UNIT=16 OPEN=1) | `submitted_41645398_v6-open-nopath-tri14-unit16.cpp` | ranking | | |
+| 41626970 | 2026-11-03 | bot3: up to 3 attacks per turn at 5+ enemies, no `ADD_PATH` | `versions/submissions_v1_attack.cpp` | Silver 264/492 | | |
+| 41627136 | 2026-11-03 | bot3 + SAFE (re-route units about to be surrounded) | `versions/candidate_safe.cpp` | Silver 275/509 | 20.39 | |
+| 41627921 | 2026-11-03 | bot4: bot3 plan + engine search (MARGIN=2), goal-driven idle units, O3 pragma | `versions/submitted_41627921_bot4.cpp` | Silver 209/519 | 26.00 | 37/63 (59%) |
+| 41628214 | 2026-11-03 | bot5: bot4 + fast turn simulation (6x) + iterated local search (18x evaluations) | `versions/submitted_41628214_bot5.cpp` | Silver 214/530 | 26.51 | 36/67 (54%) |
+| 41628406 | 2026-11-03 | bot6: bot5 + formation movement (hold houses with few units) | `versions/submitted_41628406_bot6.cpp` | replaced at 56%: Silver 244/535 | 24.15 | 23/35 (66%) |
+| 41628455 | 2026-11-03 | bot7: bot5 + kill moves (group moves that surround enemy stacks) | `versions/submitted_41628455_bot7.cpp` | Silver 229/538 | 25.78 | 41/67 (61%) |
+| 41628562 | 2026-11-03 | bot8: bot7 + defence (threat penalty, escape and reinforcement moves) + endgame unit weights | `versions/submitted_41628562_bot8.cpp` | Silver 232/539 | 26.00 | 36/68 (53%) |
+| 41628714 | 2026-11-03 | bot9: bot8 + growth (spawn toward the next capture, several complete captures planned at once) | `versions/submitted_41628714_bot9.cpp` | Silver 226/542 | 26.61 | 40/68 (59%) |
+| 41628885 | 2026-11-03 | bot_v2_bossplan_refine_macros: 3-turn tree over whole-army plans (incl. bot9 base plan), plan refined unit by unit with triangle actions, kill/defence group moves and kicks | `versions/submitted_41628885_bot_v2_bossplan_refine_macros.cpp` | Silver 256/650 | 27.17 | 114/260 (44%) |
+| 41637151 | 2026-11-04 | ref-ladder: arena strategy (submitted_41628885_bot_v2_bossplan_refine_macros.cpp) | `versions/submitted_41637151_ref-ladder.cpp` | ranking | | |
+| 41637473 | 2026-11-04 | v4r: arena strategy (bots/v4r.cpp) | `versions/submitted_41637473_v4r.cpp` | ranking | | |
+| 41637745 | 2026-11-04 | v4r-blocked8: arena strategy (bots/v4r.cpp, B9_W_BLOCKED=8) | `versions/submitted_41637745_v4r-blocked8.cpp` | ranking | | |
+| 41637835 | 2026-11-04 | v4r-blocked8: arena strategy (bots/v4r.cpp, B9_W_BLOCKED=8) | `versions/submitted_41637835_v4r-blocked8.cpp` | ranking | | |
+| 41637836 | 2026-11-04 | v4r-blocked8-mixtop: arena strategy (bots/v4r.cpp, B9_OPP_MIX=5 B9_W_BLOCKED=8) | `versions/submitted_41637836_v4r-blocked8-mixtop.cpp` | ranking | | |
+| 41638141 | 2026-11-04 | v4r-blocked8-mixtop: arena strategy (bots/v4r.cpp, B9_OPP_MIX=5 B9_W_BLOCKED=8) | `versions/submitted_41638141_v4r-blocked8-mixtop.cpp` | ranking | | |
+| 41644949 | 2026-11-05 | v6-stack1: arena strategy (bots/v6.cpp, B9_W_STACK=-1) | `versions/submitted_41644949_v6-stack1.cpp` | ranking | | |
+| 41645287 | 2026-11-05 | v6-stack1-open-nopath: arena strategy (bots/v6.cpp, B9_PATHS=0 B9_W_STACK=-1 OPEN=1) | `versions/submitted_41645287_v6-stack1-open-nopath.cpp` | ranking | | |
+| 41645398 | 2026-11-05 | v6-open-nopath-tri14-unit16: arena strategy (bots/frozen/v6-r1.cpp, B9_PATHS=0 B9_W_STACK=-1 B9_W_TRI=14 B9_W_UNIT=16 OPEN=1) | `versions/submitted_41645398_v6-open-nopath-tri14-unit16.cpp` | ranking | | |
 
 ## Online tests
 

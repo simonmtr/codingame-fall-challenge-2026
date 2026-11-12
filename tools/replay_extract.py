@@ -3,6 +3,7 @@
 Usage: tools/replay_extract.py <game.log> <outdir>
 Writes <outdir>/map.txt (nodes, edges, units lines for sim MAPFILE), <outdir>/cmds0.txt and cmds1.txt
 (one stdout line per turn for agent 0 / 1), and prints the agents and final scores."""
+
 import os, re, sys
 
 log, out = sys.argv[1], sys.argv[2]
@@ -21,7 +22,7 @@ for line in text.split('\n'):
         agent = None
         continue
     if agent is not None and line.startswith('  stdout: '):
-        cmds[agent].append(line[len('  stdout: '):])
+        cmds[agent].append(line[len('  stdout: ') :])
         agent = None
 for a in '01':
     open(os.path.join(out, f'cmds{a}.txt'), 'w').write('\n'.join(cmds[a]) + '\n')
