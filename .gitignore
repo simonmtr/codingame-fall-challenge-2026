@@ -39,3 +39,6 @@ __pycache__/
 
 # make targets
 build/
+
+# downloaded games of other players (tools/top_games.py; format: docs/top-games-format.md)
+topgames/

@@ -73,7 +73,7 @@ Everything we learned about TryAngle Catch bots so far. Read this before startin
    (`CLOCK_THREAD_CPUTIME_ID`) whenever SPEEDUP > 1: 10 parallel games, ~300 games/min, budgets stay fair.
 7. Never print anything but commands on stdout (opponents can read debug output in replays).
 
-## 6. Top players in Gold (scan of 2026-11-05, 185 games incl. 29 Gold games, `topgames/`)
+## 6. Top players in Gold (scan of 2026-11-05, 185 games incl. 29 Gold games, `topgames/`, fetched by `tools/top_games.py`, not in the repository)
 
 Group means from replays in `sim/engine.h` (`learn/replay`); top10/top50 = leaderboard rank, us = our live bots.
 

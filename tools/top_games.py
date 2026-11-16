@@ -9,7 +9,7 @@ One poll: leaderboard top N -> topgames/top.tsv and leaderboard.jsonl; our battl
 submissions) where an opponent is in the top N or ranked above us -> topgames/games/<game_id>.json; then up to
 --test-per-poll test games of our current submitted code against the strongest opponents from /opponents that
 have no saved test game in the last 24 h. Saved games are never fetched again. Appends topgames/index.tsv and
-topgames/poll.log. Never submits code. Format: topgames/FORMAT.md. Standard library only.
+topgames/poll.log. Never submits code. Format: docs/top-games-format.md. Standard library only.
 """
 
 import argparse

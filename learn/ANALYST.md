@@ -4,7 +4,7 @@ Model and effort: `~/code/dotfiles/claude/context/models.csv` row `task.codingam
 
 You are one run of a periodic analyst for our CodinGame Fall Challenge 2026 bot (TryAngle Catch, Gold league, ends
 2026-11-09 09:00 UTC) in `~/code/cg-fall-challenge-2026`. A poller keeps adding games of strong players to
-`topgames/` (format: `topgames/FORMAT.md`). Your job: learn from new games and make **one** concrete improvement step.
+`topgames/` (format: `docs/top-games-format.md`). Your job: learn from new games and make **one** concrete improvement step.
 
 ## Read first
 1. `docs/LEARNINGS.md` (what worked, what failed, top-player scan), and the last entries of `learn/analyst_log.md`.
