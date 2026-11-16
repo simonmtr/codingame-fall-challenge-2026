@@ -42,3 +42,5 @@ build/
 
 # downloaded games of other players (tools/top_games.py; format: docs/top-games-format.md)
 topgames/
+# per-idea copies of the repo the strategy agents worked in (see learn/strategies_log.md)
+work/
