@@ -1,7 +1,7 @@
 # learn: what the data says (2026-11-04)
 
 Tools: `topjson.py` (top game JSON to text), `events.cpp` (replays a game in sim/engine.h, prints spawns, attacks,
-surround kills and per-turn stats; `SHOW=<turn> SHOWN=<n>` dumps the board), `agg.py` (stats over topgames/games),
+surround kills and per-turn stats; `SHOW=<turn> SHOWN=<n>` dumps the board), `agg.py` (stats over topgames/games, written locally by `tools/top_games.py`),
 `agg2.py` + `simtrace.sh` (same for local sim games), `w/*.sh` (bot wrappers with parameters for sim/sim).
 Journal: `journal.jsonl`.
 

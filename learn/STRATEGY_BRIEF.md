@@ -1,5 +1,8 @@
 # Strategy brief (shared by the parallel strategy agents)
 
+Kept as written. The per-idea copies it creates under `work/` are not in the repository; their results are in
+[`strategies_log.md`](strategies_log.md).
+
 Model and effort: `~/code/dotfiles/claude/context/models.csv` row `task.codingame-strategy`.
 
 Project: CodinGame Fall Challenge 2026, TryAngle Catch, Gold league (paths allowed, nobody uses them), contest ends
