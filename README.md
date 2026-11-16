@@ -31,10 +31,9 @@ Exact rules, as implemented and verified: [`sim/engine.h`](sim/engine.h) and [`d
 | `sim/sim.cpp`, `sim/gauntlet.sh` | Two-executable match runner and opponent-pool gauntlet (the first local test setup). |
 | `learn/` | Replay analysis tools (C++ and Python), agent briefs and logs of the strategy agents. |
 | `tools/` | Single-file inliner for submissions, online A/B tests, ladder and top-game fetchers. |
-| `topgames/`, `battles/`, `maps/` | Downloaded games of top players and our online test games (inputs to the analysis). |
-| `docs/` | Results, learnings, feature list, backlog, game statements, and [`study-notes.md`](docs/study-notes.md). |
+| `battles/`, `maps/` | Our online test games (inputs to the analysis). Games of top players were fetched with `tools/top_games.py` (format: [`docs/top-games-format.md`](docs/top-games-format.md)) and are not in the repository. |
+| `docs/` | Results, learnings, feature list, backlog, link to the statement ([`statement.md`](docs/statement.md)), and [`study-notes.md`](docs/study-notes.md). |
 | `arena/data/` | The arena's raw logs: every game result (`results.tsv`), rating history, CodinGame ladder polls, submissions, events. |
-| `work/` | Private copies of the repo in which the strategy agents worked (one folder per idea: opening, economy, cut, ...); compiled binaries left out. Results are summarised in `learn/strategies_log.md`. |
 | `referee/` | Git submodule: the game's official referee ([`docs/referee.md`](docs/referee.md)). |
 
 Languages: C++17 for the bot, the engine, the arena and the batch engine; Python 3 and shell for tooling.
@@ -134,7 +133,7 @@ table: [`docs/RESULTS.md`](docs/RESULTS.md).
 | bot9 | Growth: spawn toward the next capture, plan several captures | 75% vs pool (200); bot8 74% | Silver 226/542 |
 | bot_v2 | 3-turn tree over whole-army plans, refinement, macros | 76% ± 8 vs pool (100); bot9 75% | **Silver 256/650: worse** |
 | v4r-blocked8 | Cycle-aware evaluation (`W_BLOCKED=8`: free used triangles quickly) | +360 Elo in the arena | Silver 265/651 (mixtop variant) |
-| v4r speed rebuild (41638141) | Same strategy, distance cache and incremental scoring | | Score 0.0, 660/664. TODO: cause not recorded |
+| v4r speed rebuild (41638141) | Same strategy, distance cache and incremental scoring | | Score 0.0, 660/664; cause not recorded |
 | v6-stack1 | Gold version: stacking bonus, per-thread CPU budgets | | Gold 202/407 |
 | v6 + opening, no paths | Turn-1 opening plan, path actions removed from the search | Opening 62% vs v6; no paths 127–73 | Gold 136/407 at 51%* |
 | **v6 final (41645398)** | Triangle weight 10 → 14, unit weight 12 → 16 | Triangle weight 14 alone: 137–100 vs previous (batch); unit 16 not recorded | Gold 173/407 at 20%*; **final 262/1,047** |
@@ -163,8 +162,6 @@ table: [`docs/RESULTS.md`](docs/RESULTS.md).
 
 This was not a controlled comparison: the agents worked on different tasks, and Codex started a new strategy line
 late, against a mature reference bot.
-TODO: add how the work was split and prompted, and anything you noticed about the agents beyond what the repo
-records (speed, cost, how much steering each needed).
 
 ## What I would do next
 
@@ -175,12 +172,3 @@ records (speed, cost, how much steering each needed).
    hand, with the ladder as the final check.
 3. **A better opponent model**: the search assumes the opponent plays our own growth loop.
 4. **Test sets that predict the ladder**: sparring bots that play like the top players (`bots/top.cpp` was a start).
-
-## Open TODOs for the author
-
-- Confirm that 41645398 was the final submission: it is the last one recorded, but the repo has no record after
-  2026-11-05 and the contest ended 2026-11-09.
-- Cause of the 0.0 score of submission 41638141; submission 41640576 appears in the ladder log but not in
-  `docs/RESULTS.md` (which bot was it?).
-- "Two evenings": the commits span 2026-11-03 to 2026-11-05.
-- The Claude vs Codex notes.
