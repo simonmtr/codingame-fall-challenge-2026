@@ -44,3 +44,8 @@ build/
 topgames/
 # per-idea copies of the repo the strategy agents worked in (see learn/strategies_log.md)
 work/
+# run logs and the arena's pause flag
+arena/*.log
+arena/data/PAUSED
+learn/flag_search.log
+learn/flag_search.out
